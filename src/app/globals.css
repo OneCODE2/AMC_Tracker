@@ -1,0 +1,45 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Dark mode driven by [data-color-mode="dark"], identical to Vesta / Aergia */
+@custom-variant dark (&:where([data-color-mode=dark], [data-color-mode=dark] *));
+
+/* Full ADS token port from Vesta packages/aergia/src/styles/theme.css */
+@import "../styles/vesta-theme.css";
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    background-color: var(--token--ds-surface-sunken);
+    color: var(--token--ds-text);
+    font-family: var(--token--ds-font-family-body);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--token--ds-border-focused);
+    outline-offset: 1px;
+  }
+}
+
+/* Smooth transitions matching Vesta duration tokens */
+.transition-width {
+  transition-property: width;
+}

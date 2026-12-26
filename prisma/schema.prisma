@@ -1,0 +1,1010 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// 1. ORGANISATION, SETTINGS & ACCESS CONTROL (10 tables)
+// =============================================================================
+
+model Company {
+  id          String    @id @default(uuid()) @db.Uuid
+  code        String    @unique
+  name        String
+  isDemo      Boolean   @default(false) @map("is_demo")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  deletedById String?   @map("deleted_by_id") @db.Uuid
+
+  settings            CompanySettings?
+  sites               Site[]
+  warehouses          Warehouse[]
+  occupancies         Occupancy[]
+  users               User[]
+  roles               Role[]
+  roleAssignments     RoleAssignment[]
+  lookupValues        LookupValue[]
+  unitsOfMeasure      UnitOfMeasure[]
+  equipmentCategories EquipmentCategory[]
+  equipmentTypes      EquipmentType[]
+  items               Item[]
+  rateCardEntries     RateCardEntry[]
+  equipmentLists      EquipmentListVersion[]
+  assets              Asset[]
+  vendors             Vendor[]
+  amcContracts        AmcContract[]
+  scheduleSlots       ScheduleSlot[]
+  visits              Visit[]
+  workOrders          WorkOrder[]
+  inspections         Inspection[]
+  complianceRules     ComplianceRule[]
+  complianceItems     ComplianceItem[]
+  incidents           Incident[]
+  attachments         Attachment[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  importJobs          ImportJob[]
+  dataQualityFlags    DataQualityFlag[]
+
+  @@map("companies")
+}
+
+model CompanySettings {
+  id                            String   @id @default(uuid()) @db.Uuid
+  companyId                     String   @unique @map("company_id") @db.Uuid
+  defaultCurrency               String   @default("INR") @map("default_currency")
+  requireApprovalForChargeable  Boolean  @default(true) @map("require_approval_for_chargeable")
+  allowUrgentRepairBeforeApprove Boolean @default(true) @map("allow_urgent_repair_before_approval")
+  defaultReminderOffsetsDays    Json     @default("[60,30,7]") @map("default_reminder_offsets_days")
+  maintenanceMode               Boolean  @default(false) @map("maintenance_mode")
+  warehouseCodePattern          String   @default("^WH-[0-9]{2}$") @map("warehouse_code_pattern")
+  updatedAt                     DateTime @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  @@map("company_settings")
+}
+
+model Site {
+  id            String    @id @default(uuid()) @db.Uuid
+  companyId     String    @map("company_id") @db.Uuid
+  code          String
+  name          String
+  address       String?
+  rawSourceName String?   @map("raw_source_name")
+  isDemo        Boolean   @default(false) @map("is_demo")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+  deletedById   String?   @map("deleted_by_id") @db.Uuid
+
+  company         Company          @relation(fields: [companyId], references: [id])
+  warehouses      Warehouse[]
+  amcContracts    AmcContract[]
+  complianceItems ComplianceItem[]
+  roleAssignments RoleAssignment[]
+
+  @@unique([companyId, code])
+  @@map("sites")
+}
+
+model Warehouse {
+  id          String    @id @default(uuid()) @db.Uuid
+  companyId   String    @map("company_id") @db.Uuid
+  siteId      String    @map("site_id") @db.Uuid
+  code        String
+  displayName String    @map("display_name")
+  statusCode  String    @default("ACTIVE") @map("status_code")
+  notes       String?
+  isDemo      Boolean   @default(false) @map("is_demo")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  deletedById String?   @map("deleted_by_id") @db.Uuid
+
+  company             Company                 @relation(fields: [companyId], references: [id])
+  site                Site                    @relation(fields: [siteId], references: [id])
+  occupancies         Occupancy[]
+  localEquipmentTypes EquipmentType[]         @relation("LocalEquipmentTypeOwner")
+  typeOverrides       WarehouseTypeOverride[]
+  equipmentLists      EquipmentListVersion[]
+  homeAssets          Asset[]                 @relation("AssetHomeWarehouse")
+  servedAssets        AssetWarehouse[]
+  contractScopes      ContractWarehouse[]
+  scheduleSlots       ScheduleSlot[]
+  visits              Visit[]
+  workOrders          WorkOrder[]
+  inspections         Inspection[]
+  complianceItems     ComplianceItem[]
+  incidents           Incident[]
+  attachments         Attachment[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  dataQualityFlags    DataQualityFlag[]
+  roleAssignments     RoleAssignment[]
+
+  @@unique([siteId, code])
+  @@index([companyId])
+  @@map("warehouses")
+}
+
+model Occupancy {
+  id           String    @id @default(uuid()) @db.Uuid
+  companyId    String    @map("company_id") @db.Uuid
+  warehouseId  String    @map("warehouse_id") @db.Uuid
+  occupantName String    @map("occupant_name")
+  contactName  String?   @map("contact_name")
+  contactEmail String?   @map("contact_email")
+  contactPhone String?   @map("contact_phone")
+  startDate    DateTime  @map("start_date") @db.Date
+  endDate      DateTime? @map("end_date") @db.Date
+  isDemo       Boolean   @default(false) @map("is_demo")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  company   Company   @relation(fields: [companyId], references: [id])
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id])
+
+  @@index([warehouseId])
+  @@map("occupancies")
+}
+
+model User {
+  id               String    @id @default(uuid()) @db.Uuid
+  companyId        String    @map("company_id") @db.Uuid
+  email            String    @unique
+  fullName         String    @map("full_name")
+  passwordHash     String?   @map("password_hash")
+  isActive         Boolean   @default(true) @map("is_active")
+  mfaEnabled       Boolean   @default(false) @map("mfa_enabled")
+  mfaSecretEnc     String?   @map("mfa_secret_enc")
+  isExternalVendor Boolean   @default(false) @map("is_external_vendor")
+  isUnverifiedRef  Boolean   @default(false) @map("is_unverified_ref")
+  isDemo           Boolean   @default(false) @map("is_demo")
+  lastLoginAt      DateTime? @map("last_login_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+  deletedById      String?   @map("deleted_by_id") @db.Uuid
+
+  company               Company                @relation(fields: [companyId], references: [id])
+  roleAssignments       RoleAssignment[]
+  assignedSlots         ScheduleSlot[]         @relation("SlotTechnician")
+  visitsAsTech          Visit[]                @relation("VisitTechnician")
+  createdWorkOrders     WorkOrder[]            @relation("WorkOrderCreator")
+  approvedWorkOrders    WorkOrder[]            @relation("WorkOrderApprover")
+  inspections           Inspection[]           @relation("InspectionInspector")
+  responsibleCompliance ComplianceItem[]       @relation("ComplianceResponsible")
+  reportedIncidents     Incident[]             @relation("IncidentReporter")
+  uploadedAttachments   Attachment[]           @relation("AttachmentUploader")
+  notifications         Notification[]
+  auditLogs             AuditLog[]             @relation("AuditActor")
+  importJobs            ImportJob[]            @relation("ImportUploader")
+  createdEquipLists     EquipmentListVersion[] @relation("EquipmentListCreator")
+  approvedEquipLists    EquipmentListVersion[] @relation("EquipmentListApprover")
+  resolvedFlags         DataQualityFlag[]      @relation("FlagResolver")
+
+  @@index([companyId])
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String?  @map("company_id") @db.Uuid
+  code        String
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  company         Company?         @relation(fields: [companyId], references: [id])
+  rolePermissions RolePermission[]
+  roleAssignments RoleAssignment[]
+
+  @@unique([companyId, code])
+  @@map("roles")
+}
+
+model Permission {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique
+  module      String
+  description String?
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model RoleAssignment {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  roleId      String   @map("role_id") @db.Uuid
+  companyId   String   @map("company_id") @db.Uuid
+  siteId      String?  @map("site_id") @db.Uuid
+  warehouseId String?  @map("warehouse_id") @db.Uuid
+  categoryId  String?  @map("category_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role               @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  company   Company            @relation(fields: [companyId], references: [id])
+  site      Site?              @relation(fields: [siteId], references: [id])
+  warehouse Warehouse?         @relation(fields: [warehouseId], references: [id])
+  category  EquipmentCategory? @relation(fields: [categoryId], references: [id])
+
+  @@index([userId, companyId])
+  @@index([warehouseId])
+  @@map("role_assignments")
+}
+
+// =============================================================================
+// 2. LOOKUP & REFERENCE DATA (2 tables)
+// =============================================================================
+
+model LookupValue {
+  id        String   @id @default(uuid()) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  groupCode String   @map("group_code")
+  code      String
+  label     String
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, groupCode, code])
+  @@index([companyId, groupCode])
+  @@map("lookup_values")
+}
+
+model UnitOfMeasure {
+  id        String   @id @default(uuid()) @db.Uuid
+  companyId String   @map("company_id") @db.Uuid
+  code      String
+  label     String
+  symbol    String?
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company        Company         @relation(fields: [companyId], references: [id])
+  equipmentTypes EquipmentType[]
+  items          Item[]
+
+  @@unique([companyId, code])
+  @@map("units_of_measure")
+}
+
+// =============================================================================
+// 3. CATALOG, RATE CARD, EQUIPMENT LISTS & ASSETS (9 tables)
+// =============================================================================
+
+model EquipmentCategory {
+  id          String    @id @default(uuid()) @db.Uuid
+  companyId   String    @map("company_id") @db.Uuid
+  code        String
+  name        String
+  sortOrder   Int       @default(0) @map("sort_order")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  deletedById String?   @map("deleted_by_id") @db.Uuid
+
+  company         Company          @relation(fields: [companyId], references: [id])
+  equipmentTypes  EquipmentType[]
+  items           Item[]
+  roleAssignments RoleAssignment[]
+
+  @@unique([companyId, code])
+  @@map("equipment_categories")
+}
+
+model EquipmentType {
+  id               String    @id @default(uuid()) @db.Uuid
+  companyId        String    @map("company_id") @db.Uuid
+  categoryId       String    @map("category_id") @db.Uuid
+  parentId         String?   @map("parent_id") @db.Uuid
+  ownerWarehouseId String?   @map("owner_warehouse_id") @db.Uuid
+  uomId            String?   @map("uom_id") @db.Uuid
+  code             String
+  name             String
+  normalisedName   String    @map("normalised_name")
+  isTrackableAsset Boolean   @default(false) @map("is_trackable_asset")
+  attributeSchema  Json?     @map("attribute_schema")
+  defaultChecklist Json?     @map("default_checklist")
+  isActive         Boolean   @default(true) @map("is_active")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+  deletedById      String?   @map("deleted_by_id") @db.Uuid
+
+  company            Company                 @relation(fields: [companyId], references: [id])
+  category           EquipmentCategory       @relation(fields: [categoryId], references: [id])
+  parent             EquipmentType?          @relation("EquipmentTypeHierarchy", fields: [parentId], references: [id])
+  children           EquipmentType[]         @relation("EquipmentTypeHierarchy")
+  ownerWarehouse     Warehouse?              @relation("LocalEquipmentTypeOwner", fields: [ownerWarehouseId], references: [id])
+  uom                UnitOfMeasure?          @relation(fields: [uomId], references: [id])
+  warehouseOverrides WarehouseTypeOverride[]
+  listLines          EquipmentListLine[]
+  assets             Asset[]
+  workOrders         WorkOrder[]
+
+  @@unique([categoryId, normalisedName])
+  @@index([companyId, code])
+  @@map("equipment_types")
+}
+
+model WarehouseTypeOverride {
+  id                     String   @id @default(uuid()) @db.Uuid
+  warehouseId            String   @map("warehouse_id") @db.Uuid
+  equipmentTypeId        String   @map("equipment_type_id") @db.Uuid
+  overrideLabel          String?  @map("override_label")
+  checklistOverride      Json?    @map("checklist_override")
+  inspectionIntervalDays Int?     @map("inspection_interval_days")
+  isExcluded             Boolean  @default(false) @map("is_excluded")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  warehouse     Warehouse     @relation(fields: [warehouseId], references: [id])
+  equipmentType EquipmentType @relation(fields: [equipmentTypeId], references: [id])
+
+  @@unique([warehouseId, equipmentTypeId])
+  @@map("warehouse_type_overrides")
+}
+
+model Item {
+  id                     String    @id @default(uuid()) @db.Uuid
+  companyId              String    @map("company_id") @db.Uuid
+  categoryId             String    @map("category_id") @db.Uuid
+  uomId                  String    @map("uom_id") @db.Uuid
+  sku                    String
+  name                   String
+  description            String?
+  defaultBillingTypeCode String    @default("EXTRA_CHARGEABLE") @map("default_billing_type_code")
+  isActive               Boolean   @default(true) @map("is_active")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+  deletedAt              DateTime? @map("deleted_at")
+  deletedById            String?   @map("deleted_by_id") @db.Uuid
+
+  company         Company           @relation(fields: [companyId], references: [id])
+  category        EquipmentCategory @relation(fields: [categoryId], references: [id])
+  uom             UnitOfMeasure     @relation(fields: [uomId], references: [id])
+  rateCardEntries RateCardEntry[]
+  workOrderLines  WorkOrderLine[]
+
+  @@unique([companyId, sku])
+  @@map("items")
+}
+
+model RateCardEntry {
+  id              String    @id @default(uuid()) @db.Uuid
+  companyId       String    @map("company_id") @db.Uuid
+  vendorId        String?   @map("vendor_id") @db.Uuid
+  itemId          String    @map("item_id") @db.Uuid
+  unitPrice       Decimal   @map("unit_price") @db.Decimal(12, 2)
+  currency        String    @default("INR")
+  taxRatePct      Decimal?  @map("tax_rate_pct") @db.Decimal(5, 2)
+  billingTypeCode String    @map("billing_type_code")
+  effectiveFrom   DateTime  @map("effective_from") @db.Date
+  effectiveTo     DateTime? @map("effective_to") @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id])
+  vendor  Vendor? @relation(fields: [vendorId], references: [id])
+  item    Item    @relation(fields: [itemId], references: [id])
+
+  @@index([itemId, effectiveFrom])
+  @@map("rate_card_entries")
+}
+
+model EquipmentListVersion {
+  id            String    @id @default(uuid()) @db.Uuid
+  companyId     String    @map("company_id") @db.Uuid
+  warehouseId   String    @map("warehouse_id") @db.Uuid
+  versionNo     Int       @map("version_no")
+  status        String    @default("DRAFT")
+  effectiveFrom DateTime  @map("effective_from") @db.Date
+  changeReason  String?   @map("change_reason")
+  approvedById  String?   @map("approved_by_id") @db.Uuid
+  approvedAt    DateTime? @map("approved_at")
+  createdById   String    @map("created_by_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+  deletedById   String?   @map("deleted_by_id") @db.Uuid
+
+  company    Company             @relation(fields: [companyId], references: [id])
+  warehouse  Warehouse           @relation(fields: [warehouseId], references: [id])
+  createdBy  User                @relation("EquipmentListCreator", fields: [createdById], references: [id])
+  approvedBy User?               @relation("EquipmentListApprover", fields: [approvedById], references: [id])
+  lines      EquipmentListLine[]
+
+  @@unique([warehouseId, versionNo])
+  @@index([companyId, warehouseId])
+  @@map("equipment_list_versions")
+}
+
+model EquipmentListLine {
+  id              String  @id @default(uuid()) @db.Uuid
+  versionId       String  @map("version_id") @db.Uuid
+  equipmentTypeId String  @map("equipment_type_id") @db.Uuid
+  variant         String  @default("")
+  presence        String
+  quantity        Int?
+  notes           String?
+  rawSourceValue  String? @map("raw_source_value")
+
+  version       EquipmentListVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  equipmentType EquipmentType        @relation(fields: [equipmentTypeId], references: [id])
+  assets        Asset[]
+  workOrders    WorkOrder[]
+  inspections   Inspection[]
+
+  @@unique([versionId, equipmentTypeId, variant])
+  @@map("equipment_list_lines")
+}
+
+model Asset {
+  id                        String    @id @default(uuid()) @db.Uuid
+  companyId                 String    @map("company_id") @db.Uuid
+  equipmentTypeId           String    @map("equipment_type_id") @db.Uuid
+  homeWarehouseId           String    @map("home_warehouse_id") @db.Uuid
+  listLineId                String?   @map("list_line_id") @db.Uuid
+  assetTag                  String    @map("asset_tag")
+  serialNumber              String?   @map("serial_number")
+  make                      String?
+  model                     String?
+  capacity                  String?
+  locationInBuilding        String?   @map("location_in_building")
+  installedOn               DateTime? @map("installed_on") @db.Date
+  conditionCode             String    @default("UNKNOWN") @map("condition_code")
+  sharingVerificationStatus String    @default("SINGLE") @map("sharing_verification_status")
+  attributes                Json?
+  isDemo                    Boolean   @default(false) @map("is_demo")
+  createdAt                 DateTime  @default(now()) @map("created_at")
+  updatedAt                 DateTime  @updatedAt @map("updated_at")
+  deletedAt                 DateTime? @map("deleted_at")
+  deletedById               String?   @map("deleted_by_id") @db.Uuid
+
+  company         Company            @relation(fields: [companyId], references: [id])
+  equipmentType   EquipmentType      @relation(fields: [equipmentTypeId], references: [id])
+  homeWarehouse   Warehouse          @relation("AssetHomeWarehouse", fields: [homeWarehouseId], references: [id])
+  listLine        EquipmentListLine? @relation(fields: [listLineId], references: [id])
+  servedByLinks   AssetWarehouse[]
+  workOrders      WorkOrder[]
+  inspections     Inspection[]
+  complianceItems ComplianceItem[]
+  incidents       Incident[]
+
+  @@unique([companyId, assetTag])
+  @@index([homeWarehouseId])
+  @@map("assets")
+}
+
+model AssetWarehouse {
+  assetId     String  @map("asset_id") @db.Uuid
+  warehouseId String  @map("warehouse_id") @db.Uuid
+  isHome      Boolean @default(false) @map("is_home")
+  notes       String?
+
+  asset     Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  @@id([assetId, warehouseId])
+  @@map("asset_warehouses")
+}
+
+// =============================================================================
+// 4. VENDORS, AMC CONTRACTS, SCHEDULE, VISITS & WORK ORDERS (8 tables)
+// =============================================================================
+
+model Vendor {
+  id            String    @id @default(uuid()) @db.Uuid
+  companyId     String    @map("company_id") @db.Uuid
+  code          String
+  name          String
+  licenseNumber String?   @map("license_number")
+  contactName   String?   @map("contact_name")
+  contactEmail  String?   @map("contact_email")
+  contactPhone  String?   @map("contact_phone")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+  deletedById   String?   @map("deleted_by_id") @db.Uuid
+
+  company         Company         @relation(fields: [companyId], references: [id])
+  amcContracts    AmcContract[]
+  rateCardEntries RateCardEntry[]
+
+  @@unique([companyId, code])
+  @@map("vendors")
+}
+
+model AmcContract {
+  id              String    @id @default(uuid()) @db.Uuid
+  companyId       String    @map("company_id") @db.Uuid
+  siteId          String    @map("site_id") @db.Uuid
+  vendorId        String    @map("vendor_id") @db.Uuid
+  contractCode    String    @map("contract_code")
+  startDate       DateTime  @map("start_date") @db.Date
+  endDate         DateTime  @map("end_date") @db.Date
+  endDateIsAssumed Boolean  @default(false) @map("end_date_is_assumed")
+  annualFee       Decimal?  @map("annual_fee") @db.Decimal(12, 2)
+  visitsPerMonth  Int       @default(1) @map("visits_per_month")
+  slaNotes        String?   @map("sla_notes")
+  statusCode      String    @default("ACTIVE") @map("status_code")
+  isDemo          Boolean   @default(false) @map("is_demo")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+  deletedById     String?   @map("deleted_by_id") @db.Uuid
+
+  company   Company             @relation(fields: [companyId], references: [id])
+  site      Site                @relation(fields: [siteId], references: [id])
+  vendor    Vendor              @relation(fields: [vendorId], references: [id])
+  warehouses ContractWarehouse[]
+
+  @@unique([companyId, contractCode])
+  @@map("amc_contracts")
+}
+
+model ContractWarehouse {
+  id              String @id @default(uuid()) @db.Uuid
+  contractId      String @map("contract_id") @db.Uuid
+  warehouseId     String @map("warehouse_id") @db.Uuid
+  excludedTypeIds Json   @default("[]") @map("excluded_type_ids")
+
+  contract      AmcContract    @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  warehouse     Warehouse      @relation(fields: [warehouseId], references: [id])
+  scheduleSlots ScheduleSlot[]
+
+  @@unique([contractId, warehouseId])
+  @@map("contract_warehouses")
+}
+
+model ScheduleSlot {
+  id                  String    @id @default(uuid()) @db.Uuid
+  companyId           String    @map("company_id") @db.Uuid
+  contractWarehouseId String    @map("contract_warehouse_id") @db.Uuid
+  warehouseId         String    @map("warehouse_id") @db.Uuid
+  monthNo             Int       @map("month_no")
+  slotMonth           DateTime  @map("slot_month") @db.Date
+  plannedDate         DateTime? @map("planned_date") @db.Date
+  assignedTechId      String?   @map("assigned_tech_id") @db.Uuid
+  statusCode          String    @default("SCHEDULED") @map("status_code")
+  importedUnverified  Boolean   @default(false) @map("imported_unverified")
+  rawSourceStatus     String?   @map("raw_source_status")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  company           Company           @relation(fields: [companyId], references: [id])
+  contractWarehouse ContractWarehouse @relation(fields: [contractWarehouseId], references: [id], onDelete: Cascade)
+  warehouse         Warehouse         @relation(fields: [warehouseId], references: [id])
+  assignedTech      User?             @relation("SlotTechnician", fields: [assignedTechId], references: [id])
+  visits            Visit[]
+
+  @@unique([contractWarehouseId, slotMonth])
+  @@index([companyId, warehouseId, slotMonth])
+  @@map("schedule_slots")
+}
+
+model Visit {
+  id                String    @id @default(uuid()) @db.Uuid
+  companyId         String    @map("company_id") @db.Uuid
+  warehouseId       String    @map("warehouse_id") @db.Uuid
+  scheduleSlotId    String?   @map("schedule_slot_id") @db.Uuid
+  visitDate         DateTime  @map("visit_date") @db.Date
+  technicianId      String?   @map("technician_id") @db.Uuid
+  rawTechnicianName String?   @map("raw_technician_name")
+  statusCode        String    @default("DRAFT") @map("status_code")
+  startedAt         DateTime? @map("started_at")
+  endedAt           DateTime? @map("ended_at")
+  summary           String?
+  signedByName      String?   @map("signed_by_name")
+  signedAt          DateTime? @map("signed_at")
+  isImported        Boolean   @default(false) @map("is_imported")
+  isDemo            Boolean   @default(false) @map("is_demo")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+  deletedById       String?   @map("deleted_by_id") @db.Uuid
+
+  company      Company          @relation(fields: [companyId], references: [id])
+  warehouse    Warehouse        @relation(fields: [warehouseId], references: [id])
+  scheduleSlot ScheduleSlot?    @relation(fields: [scheduleSlotId], references: [id])
+  technician   User?            @relation("VisitTechnician", fields: [technicianId], references: [id])
+  workOrders   WorkOrderVisit[]
+  inspections  Inspection[]
+
+  @@index([companyId, warehouseId, visitDate])
+  @@map("visits")
+}
+
+model WorkOrder {
+  id                     String    @id @default(uuid()) @db.Uuid
+  companyId              String    @map("company_id") @db.Uuid
+  warehouseId            String    @map("warehouse_id") @db.Uuid
+  equipmentTypeId        String?   @map("equipment_type_id") @db.Uuid
+  listLineId             String?   @map("list_line_id") @db.Uuid
+  assetId                String?   @map("asset_id") @db.Uuid
+  woNumber               String    @map("wo_number")
+  reportedOn             DateTime  @map("reported_on") @db.Date
+  statusCode             String    @default("OPEN") @map("status_code")
+  billingTypeCode        String    @default("COVERED_AMC") @map("billing_type_code")
+  payerTypeCode          String    @default("UNSPECIFIED") @map("payer_type_code")
+  faultCode              String?   @map("fault_code")
+  actionCode             String?   @map("action_code")
+  problemText            String?   @map("problem_text")
+  actionText             String?   @map("action_text")
+  remarks                String?
+  unregisteredOrExcluded Boolean   @default(false) @map("unregistered_or_excluded")
+  isUrgent               Boolean   @default(false) @map("is_urgent")
+  requiresApproval       Boolean   @default(true) @map("requires_approval")
+  billingOverrideReason  String?   @map("billing_override_reason")
+  createdById            String    @map("created_by_id") @db.Uuid
+  approvedById           String?   @map("approved_by_id") @db.Uuid
+  approvedAt             DateTime? @map("approved_at")
+  approvalComment        String?   @map("approval_comment")
+  verifiedAt             DateTime? @map("verified_at")
+  isImported             Boolean   @default(false) @map("is_imported")
+  rawSourceSrNo          Int?      @map("raw_source_sr_no")
+  isDemo                 Boolean   @default(false) @map("is_demo")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+  deletedAt              DateTime? @map("deleted_at")
+  deletedById            String?   @map("deleted_by_id") @db.Uuid
+
+  company            Company            @relation(fields: [companyId], references: [id])
+  warehouse          Warehouse          @relation(fields: [warehouseId], references: [id])
+  equipmentType      EquipmentType?     @relation(fields: [equipmentTypeId], references: [id])
+  listLine           EquipmentListLine? @relation(fields: [listLineId], references: [id])
+  asset              Asset?             @relation(fields: [assetId], references: [id])
+  createdBy          User               @relation("WorkOrderCreator", fields: [createdById], references: [id])
+  approvedBy         User?              @relation("WorkOrderApprover", fields: [approvedById], references: [id])
+  visits             WorkOrderVisit[]
+  lines              WorkOrderLine[]
+  sourceInspections  InspectionItem[]
+
+  @@unique([companyId, woNumber])
+  @@index([companyId, warehouseId, statusCode])
+  @@map("work_orders")
+}
+
+model WorkOrderVisit {
+  workOrderId String  @map("work_order_id") @db.Uuid
+  visitId     String  @map("visit_id") @db.Uuid
+  visitNote   String? @map("visit_note")
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  visit     Visit     @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@id([workOrderId, visitId])
+  @@map("work_order_visits")
+}
+
+model WorkOrderLine {
+  id                String   @id @default(uuid()) @db.Uuid
+  workOrderId       String   @map("work_order_id") @db.Uuid
+  itemId            String?  @map("item_id") @db.Uuid
+  description       String
+  uomCode           String?  @map("uom_code")
+  quantity          Decimal? @db.Decimal(12, 3)
+  unitPrice         Decimal? @map("unit_price") @db.Decimal(12, 2)
+  taxRatePct        Decimal? @map("tax_rate_pct") @db.Decimal(5, 2)
+  lineTotal         Decimal? @map("line_total") @db.Decimal(14, 2)
+  billingTypeCode   String   @map("billing_type_code")
+  rawSourcePartText String?  @map("raw_source_part_text")
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  item      Item?     @relation(fields: [itemId], references: [id])
+
+  @@index([workOrderId])
+  @@map("work_order_lines")
+}
+
+// =============================================================================
+// 5. INSPECTIONS, COMPLIANCE & INCIDENTS (5 tables)
+// =============================================================================
+
+model Inspection {
+  id                String    @id @default(uuid()) @db.Uuid
+  companyId         String    @map("company_id") @db.Uuid
+  warehouseId       String    @map("warehouse_id") @db.Uuid
+  visitId           String?   @map("visit_id") @db.Uuid
+  assetId           String?   @map("asset_id") @db.Uuid
+  listLineId        String?   @map("list_line_id") @db.Uuid
+  inspectedOn       DateTime  @map("inspected_on") @db.Date
+  overallResultCode String    @map("overall_result_code")
+  nextDueOn         DateTime? @map("next_due_on") @db.Date
+  inspectorId       String?   @map("inspector_id") @db.Uuid
+  notes             String?
+  createdAt         DateTime  @default(now()) @map("created_at")
+  deletedAt         DateTime? @map("deleted_at")
+  deletedById       String?   @map("deleted_by_id") @db.Uuid
+
+  company   Company            @relation(fields: [companyId], references: [id])
+  warehouse Warehouse          @relation(fields: [warehouseId], references: [id])
+  visit     Visit?             @relation(fields: [visitId], references: [id])
+  asset     Asset?             @relation(fields: [assetId], references: [id])
+  listLine  EquipmentListLine? @relation(fields: [listLineId], references: [id])
+  inspector User?              @relation("InspectionInspector", fields: [inspectorId], references: [id])
+  items     InspectionItem[]
+
+  @@index([companyId, warehouseId, inspectedOn])
+  @@map("inspections")
+}
+
+model InspectionItem {
+  id                   String  @id @default(uuid()) @db.Uuid
+  inspectionId         String  @map("inspection_id") @db.Uuid
+  checklistKey         String  @map("checklist_key")
+  prompt               String
+  resultCode           String  @map("result_code")
+  notes                String?
+  generatedWorkOrderId String? @map("generated_work_order_id") @db.Uuid
+
+  inspection         Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  generatedWorkOrder WorkOrder? @relation(fields: [generatedWorkOrderId], references: [id])
+
+  @@map("inspection_items")
+}
+
+model ComplianceRule {
+  id                       String   @id @default(uuid()) @db.Uuid
+  companyId                String   @map("company_id") @db.Uuid
+  code                     String
+  name                     String
+  complianceTypeCode       String   @map("compliance_type_code")
+  monthsOfYear             Int[]    @map("months_of_year")
+  reminderOffsetsDays      Int[]    @map("reminder_offsets_days")
+  legalApplicabilityStatus String   @default("UNCONFIRMED") @map("legal_applicability_status")
+  isActive                 Boolean  @default(true) @map("is_active")
+  createdAt                DateTime @default(now()) @map("created_at")
+
+  company Company          @relation(fields: [companyId], references: [id])
+  items   ComplianceItem[]
+
+  @@unique([companyId, code])
+  @@map("compliance_rules")
+}
+
+model ComplianceItem {
+  id                 String    @id @default(uuid()) @db.Uuid
+  companyId          String    @map("company_id") @db.Uuid
+  siteId             String    @map("site_id") @db.Uuid
+  warehouseId        String?   @map("warehouse_id") @db.Uuid
+  assetId            String?   @map("asset_id") @db.Uuid
+  ruleId             String?   @map("rule_id") @db.Uuid
+  complianceTypeCode String    @map("compliance_type_code")
+  title              String
+  dueDate            DateTime  @map("due_date") @db.Date
+  filedOn            DateTime? @map("filed_on") @db.Date
+  statusCode         String    @default("DUE") @map("status_code")
+  responsibleUserId  String?   @map("responsible_user_id") @db.Uuid
+  verificationStatus String    @default("UNCONFIRMED") @map("verification_status")
+  notes              String?
+  isDemo             Boolean   @default(false) @map("is_demo")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  deletedAt          DateTime? @map("deleted_at")
+  deletedById        String?   @map("deleted_by_id") @db.Uuid
+
+  company         Company         @relation(fields: [companyId], references: [id])
+  site            Site            @relation(fields: [siteId], references: [id])
+  warehouse       Warehouse?      @relation(fields: [warehouseId], references: [id])
+  asset           Asset?          @relation(fields: [assetId], references: [id])
+  rule            ComplianceRule? @relation(fields: [ruleId], references: [id])
+  responsibleUser User?           @relation("ComplianceResponsible", fields: [responsibleUserId], references: [id])
+
+  @@index([companyId, dueDate])
+  @@map("compliance_items")
+}
+
+model Incident {
+  id           String    @id @default(uuid()) @db.Uuid
+  companyId    String    @map("company_id") @db.Uuid
+  warehouseId  String    @map("warehouse_id") @db.Uuid
+  assetId      String?   @map("asset_id") @db.Uuid
+  occurredAt   DateTime  @map("occurred_at")
+  severityCode String    @map("severity_code")
+  title        String
+  description  String?
+  reportedById String    @map("reported_by_id") @db.Uuid
+  statusCode   String    @default("OPEN") @map("status_code")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  deletedAt    DateTime? @map("deleted_at")
+  deletedById  String?   @map("deleted_by_id") @db.Uuid
+
+  company    Company   @relation(fields: [companyId], references: [id])
+  warehouse  Warehouse @relation(fields: [warehouseId], references: [id])
+  asset      Asset?    @relation(fields: [assetId], references: [id])
+  reportedBy User      @relation("IncidentReporter", fields: [reportedById], references: [id])
+
+  @@index([companyId, warehouseId])
+  @@map("incidents")
+}
+
+// =============================================================================
+// 6. PLATFORM: ATTACHMENTS, NOTIFICATIONS, AUDIT, IMPORTS, QUALITY, BACKUPS (8 tables)
+// =============================================================================
+
+model Attachment {
+  id               String    @id @default(uuid()) @db.Uuid
+  companyId        String    @map("company_id") @db.Uuid
+  warehouseId      String?   @map("warehouse_id") @db.Uuid
+  entityType       String    @map("entity_type")
+  entityId         String    @map("entity_id") @db.Uuid
+  originalFilename String    @map("original_filename")
+  storageKey       String    @unique @map("storage_key")
+  mimeType         String    @map("mime_type")
+  sizeBytes        Int       @map("size_bytes")
+  sha256           String
+  uploadedById     String    @map("uploaded_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+  deletedAt        DateTime? @map("deleted_at")
+  deletedById      String?   @map("deleted_by_id") @db.Uuid
+
+  company    Company    @relation(fields: [companyId], references: [id])
+  warehouse  Warehouse? @relation(fields: [warehouseId], references: [id])
+  uploadedBy User       @relation("AttachmentUploader", fields: [uploadedById], references: [id])
+
+  @@index([entityType, entityId])
+  @@map("attachments")
+}
+
+model Notification {
+  id          String    @id @default(uuid()) @db.Uuid
+  companyId   String    @map("company_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  warehouseId String?   @map("warehouse_id") @db.Uuid
+  channel     String    @default("IN_APP")
+  kind        String
+  title       String
+  body        String
+  readAt      DateTime? @map("read_at")
+  sentAt      DateTime? @map("sent_at")
+  error       String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  company   Company    @relation(fields: [companyId], references: [id])
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  warehouse Warehouse? @relation(fields: [warehouseId], references: [id])
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  companyId   String   @map("company_id") @db.Uuid
+  warehouseId String?  @map("warehouse_id") @db.Uuid
+  actorId     String?  @map("actor_id") @db.Uuid
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  oldValue    Json?    @map("old_value")
+  newValue    Json?    @map("new_value")
+  ipAddress   String?  @map("ip_address")
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  company   Company    @relation(fields: [companyId], references: [id])
+  warehouse Warehouse? @relation(fields: [warehouseId], references: [id])
+  actor     User?      @relation("AuditActor", fields: [actorId], references: [id])
+
+  @@index([companyId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model ImportJob {
+  id           String    @id @default(uuid()) @db.Uuid
+  companyId    String    @map("company_id") @db.Uuid
+  sourceType   String    @map("source_type")
+  filename     String
+  fileSha256   String    @map("file_sha256")
+  status       String    @default("VALIDATED")
+  summary      Json?
+  uploadedById String    @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at")
+  appliedAt    DateTime? @map("applied_at")
+
+  company    Company             @relation(fields: [companyId], references: [id])
+  uploadedBy User                @relation("ImportUploader", fields: [uploadedById], references: [id])
+  errors     ImportRowError[]
+  quarantine QuarantinedRecord[]
+
+  @@index([companyId, createdAt])
+  @@map("import_jobs")
+}
+
+model ImportRowError {
+  id           String  @id @default(uuid()) @db.Uuid
+  importJobId  String  @map("import_job_id") @db.Uuid
+  sheetName    String  @map("sheet_name")
+  rowNumber    Int     @map("row_number")
+  columnName   String? @map("column_name")
+  rawValue     String? @map("raw_value")
+  severity     String  @default("ERROR")
+  errorCode    String  @map("error_code")
+  reason       String
+  suggestedFix String? @map("suggested_fix")
+
+  importJob ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+
+  @@index([importJobId])
+  @@map("import_row_errors")
+}
+
+model QuarantinedRecord {
+  id          String @id @default(uuid()) @db.Uuid
+  importJobId String @map("import_job_id") @db.Uuid
+  sheetName   String @map("sheet_name")
+  rowNumber   Int    @map("row_number")
+  sourceSrNo  Int?   @map("source_sr_no")
+  reasonCode  String @map("reason_code")
+  payload     Json
+
+  importJob ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+
+  @@unique([importJobId, sheetName, rowNumber])
+  @@map("quarantined_records")
+}
+
+model DataQualityFlag {
+  id           String    @id @default(uuid()) @db.Uuid
+  companyId    String    @map("company_id") @db.Uuid
+  warehouseId  String?   @map("warehouse_id") @db.Uuid
+  entityType   String    @map("entity_type")
+  entityId     String    @map("entity_id")
+  flagCode     String    @map("flag_code")
+  severity     String    @default("WARNING")
+  message      String
+  status       String    @default("OPEN")
+  resolvedById String?   @map("resolved_by_id") @db.Uuid
+  resolvedAt   DateTime? @map("resolved_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  company    Company    @relation(fields: [companyId], references: [id])
+  warehouse  Warehouse? @relation(fields: [warehouseId], references: [id])
+  resolvedBy User?      @relation("FlagResolver", fields: [resolvedById], references: [id])
+
+  @@index([companyId, status])
+  @@map("data_quality_flags")
+}
+
+model BackupRun {
+  id                String    @id @default(uuid()) @db.Uuid
+  startedAt         DateTime  @default(now()) @map("started_at")
+  completedAt       DateTime? @map("completed_at")
+  status            String    @default("RUNNING")
+  backupType        String    @map("backup_type")
+  dbFile            String?   @map("db_file")
+  attachmentsFile   String?   @map("attachments_file")
+  sha256            String?
+  sizeBytes         BigInt?   @map("size_bytes")
+  restoreTestStatus String?   @map("restore_test_status")
+  restoreTestAt     DateTime? @map("restore_test_at")
+  errorMessage      String?   @map("error_message")
+
+  @@map("backup_runs")
+}

@@ -1,0 +1,1562 @@
+@theme {
+    /* Colors */
+    --color-ds-text: var(--token--ds-text);
+    --color-ds-text-accent-lime: var(--token--ds-text-accent-lime);
+    --color-ds-text-accent-lime-bolder: var(--token--ds-text-accent-lime-bolder);
+    --color-ds-text-accent-red: var(--token--ds-text-accent-red);
+    --color-ds-text-accent-red-bolder: var(--token--ds-text-accent-red-bolder);
+    --color-ds-text-accent-orange: var(--token--ds-text-accent-orange);
+    --color-ds-text-accent-orange-bolder: var(--token--ds-text-accent-orange-bolder);
+    --color-ds-text-accent-yellow: var(--token--ds-text-accent-yellow);
+    --color-ds-text-accent-yellow-bolder: var(--token--ds-text-accent-yellow-bolder);
+    --color-ds-text-accent-green: var(--token--ds-text-accent-green);
+    --color-ds-text-accent-green-bolder: var(--token--ds-text-accent-green-bolder);
+    --color-ds-text-accent-teal: var(--token--ds-text-accent-teal);
+    --color-ds-text-accent-teal-bolder: var(--token--ds-text-accent-teal-bolder);
+    --color-ds-text-accent-blue: var(--token--ds-text-accent-blue);
+    --color-ds-text-accent-blue-bolder: var(--token--ds-text-accent-blue-bolder);
+    --color-ds-text-accent-purple: var(--token--ds-text-accent-purple);
+    --color-ds-text-accent-purple-bolder: var(--token--ds-text-accent-purple-bolder);
+    --color-ds-text-accent-magenta: var(--token--ds-text-accent-magenta);
+    --color-ds-text-accent-magenta-bolder: var(--token--ds-text-accent-magenta-bolder);
+    --color-ds-text-accent-gray: var(--token--ds-text-accent-gray);
+    --color-ds-text-accent-gray-bolder: var(--token--ds-text-accent-gray-bolder);
+    --color-ds-text-disabled: var(--token--ds-text-disabled);
+    --color-ds-text-inverse: var(--token--ds-text-inverse);
+    --color-ds-text-selected: var(--token--ds-text-selected);
+    --color-ds-text-brand: var(--token--ds-text-brand);
+    --color-ds-text-danger: var(--token--ds-text-danger);
+    --color-ds-text-warning: var(--token--ds-text-warning);
+    --color-ds-text-warning-inverse: var(--token--ds-text-warning-inverse);
+    --color-ds-text-success: var(--token--ds-text-success);
+    --color-ds-text-discovery: var(--token--ds-text-discovery);
+    --color-ds-text-information: var(--token--ds-text-information);
+    --color-ds-text-subtlest: var(--token--ds-text-subtlest);
+    --color-ds-text-subtle: var(--token--ds-text-subtle);
+    --color-ds-link: var(--token--ds-link);
+    --color-ds-link-pressed: var(--token--ds-link-pressed);
+    --color-ds-link-visited: var(--token--ds-link-visited);
+    --color-ds-link-visited-pressed: var(--token--ds-link-visited-pressed);
+    --color-ds-icon: var(--token--ds-icon);
+    --color-ds-icon-accent-lime: var(--token--ds-icon-accent-lime);
+    --color-ds-icon-accent-red: var(--token--ds-icon-accent-red);
+    --color-ds-icon-accent-orange: var(--token--ds-icon-accent-orange);
+    --color-ds-icon-accent-yellow: var(--token--ds-icon-accent-yellow);
+    --color-ds-icon-accent-green: var(--token--ds-icon-accent-green);
+    --color-ds-icon-accent-teal: var(--token--ds-icon-accent-teal);
+    --color-ds-icon-accent-blue: var(--token--ds-icon-accent-blue);
+    --color-ds-icon-accent-purple: var(--token--ds-icon-accent-purple);
+    --color-ds-icon-accent-magenta: var(--token--ds-icon-accent-magenta);
+    --color-ds-icon-accent-gray: var(--token--ds-icon-accent-gray);
+    --color-ds-icon-disabled: var(--token--ds-icon-disabled);
+    --color-ds-icon-inverse: var(--token--ds-icon-inverse);
+    --color-ds-icon-selected: var(--token--ds-icon-selected);
+    --color-ds-icon-brand: var(--token--ds-icon-brand);
+    --color-ds-icon-danger: var(--token--ds-icon-danger);
+    --color-ds-icon-warning: var(--token--ds-icon-warning);
+    --color-ds-icon-warning-inverse: var(--token--ds-icon-warning-inverse);
+    --color-ds-icon-success: var(--token--ds-icon-success);
+    --color-ds-icon-discovery: var(--token--ds-icon-discovery);
+    --color-ds-icon-information: var(--token--ds-icon-information);
+    --color-ds-icon-subtlest: var(--token--ds-icon-subtlest);
+    --color-ds-icon-subtle: var(--token--ds-icon-subtle);
+    --color-ds-border: var(--token--ds-border);
+    --color-ds-border-accent-lime: var(--token--ds-border-accent-lime);
+    --color-ds-border-accent-red: var(--token--ds-border-accent-red);
+    --color-ds-border-accent-orange: var(--token--ds-border-accent-orange);
+    --color-ds-border-accent-yellow: var(--token--ds-border-accent-yellow);
+    --color-ds-border-accent-green: var(--token--ds-border-accent-green);
+    --color-ds-border-accent-teal: var(--token--ds-border-accent-teal);
+    --color-ds-border-accent-blue: var(--token--ds-border-accent-blue);
+    --color-ds-border-accent-purple: var(--token--ds-border-accent-purple);
+    --color-ds-border-accent-magenta: var(--token--ds-border-accent-magenta);
+    --color-ds-border-accent-gray: var(--token--ds-border-accent-gray);
+    --color-ds-border-disabled: var(--token--ds-border-disabled);
+    --color-ds-border-focused: var(--token--ds-border-focused);
+    --color-ds-border-input: var(--token--ds-border-input);
+    --color-ds-border-inverse: var(--token--ds-border-inverse);
+    --color-ds-border-selected: var(--token--ds-border-selected);
+    --color-ds-border-brand: var(--token--ds-border-brand);
+    --color-ds-border-danger: var(--token--ds-border-danger);
+    --color-ds-border-warning: var(--token--ds-border-warning);
+    --color-ds-border-success: var(--token--ds-border-success);
+    --color-ds-border-discovery: var(--token--ds-border-discovery);
+    --color-ds-border-information: var(--token--ds-border-information);
+    --color-ds-border-bold: var(--token--ds-border-bold);
+    --color-ds-background-accent-lime-subtlest: var(--token--ds-background-accent-lime-subtlest);
+    --color-ds-background-accent-lime-subtlest-hovered: var(--token--ds-background-accent-lime-subtlest-hovered);
+    --color-ds-background-accent-lime-subtlest-pressed: var(--token--ds-background-accent-lime-subtlest-pressed);
+    --color-ds-background-accent-lime-subtler: var(--token--ds-background-accent-lime-subtler);
+    --color-ds-background-accent-lime-subtler-hovered: var(--token--ds-background-accent-lime-subtler-hovered);
+    --color-ds-background-accent-lime-subtler-pressed: var(--token--ds-background-accent-lime-subtler-pressed);
+    --color-ds-background-accent-lime-subtle: var(--token--ds-background-accent-lime-subtle);
+    --color-ds-background-accent-lime-subtle-hovered: var(--token--ds-background-accent-lime-subtle-hovered);
+    --color-ds-background-accent-lime-subtle-pressed: var(--token--ds-background-accent-lime-subtle-pressed);
+    --color-ds-background-accent-lime-bolder: var(--token--ds-background-accent-lime-bolder);
+    --color-ds-background-accent-lime-bolder-hovered: var(--token--ds-background-accent-lime-bolder-hovered);
+    --color-ds-background-accent-lime-bolder-pressed: var(--token--ds-background-accent-lime-bolder-pressed);
+    --color-ds-background-accent-red-subtlest: var(--token--ds-background-accent-red-subtlest);
+    --color-ds-background-accent-red-subtlest-hovered: var(--token--ds-background-accent-red-subtlest-hovered);
+    --color-ds-background-accent-red-subtlest-pressed: var(--token--ds-background-accent-red-subtlest-pressed);
+    --color-ds-background-accent-red-subtler: var(--token--ds-background-accent-red-subtler);
+    --color-ds-background-accent-red-subtler-hovered: var(--token--ds-background-accent-red-subtler-hovered);
+    --color-ds-background-accent-red-subtler-pressed: var(--token--ds-background-accent-red-subtler-pressed);
+    --color-ds-background-accent-red-subtle: var(--token--ds-background-accent-red-subtle);
+    --color-ds-background-accent-red-subtle-hovered: var(--token--ds-background-accent-red-subtle-hovered);
+    --color-ds-background-accent-red-subtle-pressed: var(--token--ds-background-accent-red-subtle-pressed);
+    --color-ds-background-accent-red-bolder: var(--token--ds-background-accent-red-bolder);
+    --color-ds-background-accent-red-bolder-hovered: var(--token--ds-background-accent-red-bolder-hovered);
+    --color-ds-background-accent-red-bolder-pressed: var(--token--ds-background-accent-red-bolder-pressed);
+    --color-ds-background-accent-orange-subtlest: var(--token--ds-background-accent-orange-subtlest);
+    --color-ds-background-accent-orange-subtlest-hovered: var(--token--ds-background-accent-orange-subtlest-hovered);
+    --color-ds-background-accent-orange-subtlest-pressed: var(--token--ds-background-accent-orange-subtlest-pressed);
+    --color-ds-background-accent-orange-subtler: var(--token--ds-background-accent-orange-subtler);
+    --color-ds-background-accent-orange-subtler-hovered: var(--token--ds-background-accent-orange-subtler-hovered);
+    --color-ds-background-accent-orange-subtler-pressed: var(--token--ds-background-accent-orange-subtler-pressed);
+    --color-ds-background-accent-orange-subtle: var(--token--ds-background-accent-orange-subtle);
+    --color-ds-background-accent-orange-subtle-hovered: var(--token--ds-background-accent-orange-subtle-hovered);
+    --color-ds-background-accent-orange-subtle-pressed: var(--token--ds-background-accent-orange-subtle-pressed);
+    --color-ds-background-accent-orange-bolder: var(--token--ds-background-accent-orange-bolder);
+    --color-ds-background-accent-orange-bolder-hovered: var(--token--ds-background-accent-orange-bolder-hovered);
+    --color-ds-background-accent-orange-bolder-pressed: var(--token--ds-background-accent-orange-bolder-pressed);
+    --color-ds-background-accent-yellow-subtlest: var(--token--ds-background-accent-yellow-subtlest);
+    --color-ds-background-accent-yellow-subtlest-hovered: var(--token--ds-background-accent-yellow-subtlest-hovered);
+    --color-ds-background-accent-yellow-subtlest-pressed: var(--token--ds-background-accent-yellow-subtlest-pressed);
+    --color-ds-background-accent-yellow-subtler: var(--token--ds-background-accent-yellow-subtler);
+    --color-ds-background-accent-yellow-subtler-hovered: var(--token--ds-background-accent-yellow-subtler-hovered);
+    --color-ds-background-accent-yellow-subtler-pressed: var(--token--ds-background-accent-yellow-subtler-pressed);
+    --color-ds-background-accent-yellow-subtle: var(--token--ds-background-accent-yellow-subtle);
+    --color-ds-background-accent-yellow-subtle-hovered: var(--token--ds-background-accent-yellow-subtle-hovered);
+    --color-ds-background-accent-yellow-subtle-pressed: var(--token--ds-background-accent-yellow-subtle-pressed);
+    --color-ds-background-accent-yellow-bolder: var(--token--ds-background-accent-yellow-bolder);
+    --color-ds-background-accent-yellow-bolder-hovered: var(--token--ds-background-accent-yellow-bolder-hovered);
+    --color-ds-background-accent-yellow-bolder-pressed: var(--token--ds-background-accent-yellow-bolder-pressed);
+    --color-ds-background-accent-green-subtlest: var(--token--ds-background-accent-green-subtlest);
+    --color-ds-background-accent-green-subtlest-hovered: var(--token--ds-background-accent-green-subtlest-hovered);
+    --color-ds-background-accent-green-subtlest-pressed: var(--token--ds-background-accent-green-subtlest-pressed);
+    --color-ds-background-accent-green-subtler: var(--token--ds-background-accent-green-subtler);
+    --color-ds-background-accent-green-subtler-hovered: var(--token--ds-background-accent-green-subtler-hovered);
+    --color-ds-background-accent-green-subtler-pressed: var(--token--ds-background-accent-green-subtler-pressed);
+    --color-ds-background-accent-green-subtle: var(--token--ds-background-accent-green-subtle);
+    --color-ds-background-accent-green-subtle-hovered: var(--token--ds-background-accent-green-subtle-hovered);
+    --color-ds-background-accent-green-subtle-pressed: var(--token--ds-background-accent-green-subtle-pressed);
+    --color-ds-background-accent-green-bolder: var(--token--ds-background-accent-green-bolder);
+    --color-ds-background-accent-green-bolder-hovered: var(--token--ds-background-accent-green-bolder-hovered);
+    --color-ds-background-accent-green-bolder-pressed: var(--token--ds-background-accent-green-bolder-pressed);
+    --color-ds-background-accent-teal-subtlest: var(--token--ds-background-accent-teal-subtlest);
+    --color-ds-background-accent-teal-subtlest-hovered: var(--token--ds-background-accent-teal-subtlest-hovered);
+    --color-ds-background-accent-teal-subtlest-pressed: var(--token--ds-background-accent-teal-subtlest-pressed);
+    --color-ds-background-accent-teal-subtler: var(--token--ds-background-accent-teal-subtler);
+    --color-ds-background-accent-teal-subtler-hovered: var(--token--ds-background-accent-teal-subtler-hovered);
+    --color-ds-background-accent-teal-subtler-pressed: var(--token--ds-background-accent-teal-subtler-pressed);
+    --color-ds-background-accent-teal-subtle: var(--token--ds-background-accent-teal-subtle);
+    --color-ds-background-accent-teal-subtle-hovered: var(--token--ds-background-accent-teal-subtle-hovered);
+    --color-ds-background-accent-teal-subtle-pressed: var(--token--ds-background-accent-teal-subtle-pressed);
+    --color-ds-background-accent-teal-bolder: var(--token--ds-background-accent-teal-bolder);
+    --color-ds-background-accent-teal-bolder-hovered: var(--token--ds-background-accent-teal-bolder-hovered);
+    --color-ds-background-accent-teal-bolder-pressed: var(--token--ds-background-accent-teal-bolder-pressed);
+    --color-ds-background-accent-blue-subtlest: var(--token--ds-background-accent-blue-subtlest);
+    --color-ds-background-accent-blue-subtlest-hovered: var(--token--ds-background-accent-blue-subtlest-hovered);
+    --color-ds-background-accent-blue-subtlest-pressed: var(--token--ds-background-accent-blue-subtlest-pressed);
+    --color-ds-background-accent-blue-subtler: var(--token--ds-background-accent-blue-subtler);
+    --color-ds-background-accent-blue-subtler-hovered: var(--token--ds-background-accent-blue-subtler-hovered);
+    --color-ds-background-accent-blue-subtler-pressed: var(--token--ds-background-accent-blue-subtler-pressed);
+    --color-ds-background-accent-blue-subtle: var(--token--ds-background-accent-blue-subtle);
+    --color-ds-background-accent-blue-subtle-hovered: var(--token--ds-background-accent-blue-subtle-hovered);
+    --color-ds-background-accent-blue-subtle-pressed: var(--token--ds-background-accent-blue-subtle-pressed);
+    --color-ds-background-accent-blue-bolder: var(--token--ds-background-accent-blue-bolder);
+    --color-ds-background-accent-blue-bolder-hovered: var(--token--ds-background-accent-blue-bolder-hovered);
+    --color-ds-background-accent-blue-bolder-pressed: var(--token--ds-background-accent-blue-bolder-pressed);
+    --color-ds-background-accent-purple-subtlest: var(--token--ds-background-accent-purple-subtlest);
+    --color-ds-background-accent-purple-subtlest-hovered: var(--token--ds-background-accent-purple-subtlest-hovered);
+    --color-ds-background-accent-purple-subtlest-pressed: var(--token--ds-background-accent-purple-subtlest-pressed);
+    --color-ds-background-accent-purple-subtler: var(--token--ds-background-accent-purple-subtler);
+    --color-ds-background-accent-purple-subtler-hovered: var(--token--ds-background-accent-purple-subtler-hovered);
+    --color-ds-background-accent-purple-subtler-pressed: var(--token--ds-background-accent-purple-subtler-pressed);
+    --color-ds-background-accent-purple-subtle: var(--token--ds-background-accent-purple-subtle);
+    --color-ds-background-accent-purple-subtle-hovered: var(--token--ds-background-accent-purple-subtle-hovered);
+    --color-ds-background-accent-purple-subtle-pressed: var(--token--ds-background-accent-purple-subtle-pressed);
+    --color-ds-background-accent-purple-bolder: var(--token--ds-background-accent-purple-bolder);
+    --color-ds-background-accent-purple-bolder-hovered: var(--token--ds-background-accent-purple-bolder-hovered);
+    --color-ds-background-accent-purple-bolder-pressed: var(--token--ds-background-accent-purple-bolder-pressed);
+    --color-ds-background-accent-magenta-subtlest: var(--token--ds-background-accent-magenta-subtlest);
+    --color-ds-background-accent-magenta-subtlest-hovered: var(--token--ds-background-accent-magenta-subtlest-hovered);
+    --color-ds-background-accent-magenta-subtlest-pressed: var(--token--ds-background-accent-magenta-subtlest-pressed);
+    --color-ds-background-accent-magenta-subtler: var(--token--ds-background-accent-magenta-subtler);
+    --color-ds-background-accent-magenta-subtler-hovered: var(--token--ds-background-accent-magenta-subtler-hovered);
+    --color-ds-background-accent-magenta-subtler-pressed: var(--token--ds-background-accent-magenta-subtler-pressed);
+    --color-ds-background-accent-magenta-subtle: var(--token--ds-background-accent-magenta-subtle);
+    --color-ds-background-accent-magenta-subtle-hovered: var(--token--ds-background-accent-magenta-subtle-hovered);
+    --color-ds-background-accent-magenta-subtle-pressed: var(--token--ds-background-accent-magenta-subtle-pressed);
+    --color-ds-background-accent-magenta-bolder: var(--token--ds-background-accent-magenta-bolder);
+    --color-ds-background-accent-magenta-bolder-hovered: var(--token--ds-background-accent-magenta-bolder-hovered);
+    --color-ds-background-accent-magenta-bolder-pressed: var(--token--ds-background-accent-magenta-bolder-pressed);
+    --color-ds-background-accent-gray-subtlest: var(--token--ds-background-accent-gray-subtlest);
+    --color-ds-background-accent-gray-subtlest-hovered: var(--token--ds-background-accent-gray-subtlest-hovered);
+    --color-ds-background-accent-gray-subtlest-pressed: var(--token--ds-background-accent-gray-subtlest-pressed);
+    --color-ds-background-accent-gray-subtler: var(--token--ds-background-accent-gray-subtler);
+    --color-ds-background-accent-gray-subtler-hovered: var(--token--ds-background-accent-gray-subtler-hovered);
+    --color-ds-background-accent-gray-subtler-pressed: var(--token--ds-background-accent-gray-subtler-pressed);
+    --color-ds-background-accent-gray-subtle: var(--token--ds-background-accent-gray-subtle);
+    --color-ds-background-accent-gray-subtle-hovered: var(--token--ds-background-accent-gray-subtle-hovered);
+    --color-ds-background-accent-gray-subtle-pressed: var(--token--ds-background-accent-gray-subtle-pressed);
+    --color-ds-background-accent-gray-bolder: var(--token--ds-background-accent-gray-bolder);
+    --color-ds-background-accent-gray-bolder-hovered: var(--token--ds-background-accent-gray-bolder-hovered);
+    --color-ds-background-accent-gray-bolder-pressed: var(--token--ds-background-accent-gray-bolder-pressed);
+    --color-ds-background-disabled: var(--token--ds-background-disabled);
+    --color-ds-background-input: var(--token--ds-background-input);
+    --color-ds-background-input-hovered: var(--token--ds-background-input-hovered);
+    --color-ds-background-input-pressed: var(--token--ds-background-input-pressed);
+    --color-ds-background-inverse-subtle: var(--token--ds-background-inverse-subtle);
+    --color-ds-background-inverse-subtle-hovered: var(--token--ds-background-inverse-subtle-hovered);
+    --color-ds-background-inverse-subtle-pressed: var(--token--ds-background-inverse-subtle-pressed);
+    --color-ds-background-neutral: var(--token--ds-background-neutral);
+    --color-ds-background-neutral-hovered: var(--token--ds-background-neutral-hovered);
+    --color-ds-background-neutral-pressed: var(--token--ds-background-neutral-pressed);
+    --color-ds-background-neutral-subtle: var(--token--ds-background-neutral-subtle);
+    --color-ds-background-neutral-subtle-hovered: var(--token--ds-background-neutral-subtle-hovered);
+    --color-ds-background-neutral-subtle-pressed: var(--token--ds-background-neutral-subtle-pressed);
+    --color-ds-background-neutral-bold: var(--token--ds-background-neutral-bold);
+    --color-ds-background-neutral-bold-hovered: var(--token--ds-background-neutral-bold-hovered);
+    --color-ds-background-neutral-bold-pressed: var(--token--ds-background-neutral-bold-pressed);
+    --color-ds-background-selected: var(--token--ds-background-selected);
+    --color-ds-background-selected-hovered: var(--token--ds-background-selected-hovered);
+    --color-ds-background-selected-pressed: var(--token--ds-background-selected-pressed);
+    --color-ds-background-selected-bold: var(--token--ds-background-selected-bold);
+    --color-ds-background-selected-bold-hovered: var(--token--ds-background-selected-bold-hovered);
+    --color-ds-background-selected-bold-pressed: var(--token--ds-background-selected-bold-pressed);
+    --color-ds-background-brand-subtlest: var(--token--ds-background-brand-subtlest);
+    --color-ds-background-brand-subtlest-hovered: var(--token--ds-background-brand-subtlest-hovered);
+    --color-ds-background-brand-subtlest-pressed: var(--token--ds-background-brand-subtlest-pressed);
+    --color-ds-background-brand-bold: var(--token--ds-background-brand-bold);
+    --color-ds-background-brand-bold-hovered: var(--token--ds-background-brand-bold-hovered);
+    --color-ds-background-brand-bold-pressed: var(--token--ds-background-brand-bold-pressed);
+    --color-ds-background-brand-boldest: var(--token--ds-background-brand-boldest);
+    --color-ds-background-brand-boldest-hovered: var(--token--ds-background-brand-boldest-hovered);
+    --color-ds-background-brand-boldest-pressed: var(--token--ds-background-brand-boldest-pressed);
+    --color-ds-background-danger: var(--token--ds-background-danger);
+    --color-ds-background-danger-hovered: var(--token--ds-background-danger-hovered);
+    --color-ds-background-danger-pressed: var(--token--ds-background-danger-pressed);
+    --color-ds-background-danger-bold: var(--token--ds-background-danger-bold);
+    --color-ds-background-danger-bold-hovered: var(--token--ds-background-danger-bold-hovered);
+    --color-ds-background-danger-bold-pressed: var(--token--ds-background-danger-bold-pressed);
+    --color-ds-background-warning: var(--token--ds-background-warning);
+    --color-ds-background-warning-hovered: var(--token--ds-background-warning-hovered);
+    --color-ds-background-warning-pressed: var(--token--ds-background-warning-pressed);
+    --color-ds-background-warning-bold: var(--token--ds-background-warning-bold);
+    --color-ds-background-warning-bold-hovered: var(--token--ds-background-warning-bold-hovered);
+    --color-ds-background-warning-bold-pressed: var(--token--ds-background-warning-bold-pressed);
+    --color-ds-background-success: var(--token--ds-background-success);
+    --color-ds-background-success-hovered: var(--token--ds-background-success-hovered);
+    --color-ds-background-success-pressed: var(--token--ds-background-success-pressed);
+    --color-ds-background-success-bold: var(--token--ds-background-success-bold);
+    --color-ds-background-success-bold-hovered: var(--token--ds-background-success-bold-hovered);
+    --color-ds-background-success-bold-pressed: var(--token--ds-background-success-bold-pressed);
+    --color-ds-background-discovery: var(--token--ds-background-discovery);
+    --color-ds-background-discovery-hovered: var(--token--ds-background-discovery-hovered);
+    --color-ds-background-discovery-pressed: var(--token--ds-background-discovery-pressed);
+    --color-ds-background-discovery-bold: var(--token--ds-background-discovery-bold);
+    --color-ds-background-discovery-bold-hovered: var(--token--ds-background-discovery-bold-hovered);
+    --color-ds-background-discovery-bold-pressed: var(--token--ds-background-discovery-bold-pressed);
+    --color-ds-background-information: var(--token--ds-background-information);
+    --color-ds-background-information-hovered: var(--token--ds-background-information-hovered);
+    --color-ds-background-information-pressed: var(--token--ds-background-information-pressed);
+    --color-ds-background-information-bold: var(--token--ds-background-information-bold);
+    --color-ds-background-information-bold-hovered: var(--token--ds-background-information-bold-hovered);
+    --color-ds-background-information-bold-pressed: var(--token--ds-background-information-bold-pressed);
+    --color-ds-elevation-surface-current: var(--token--ds-elevation-surface-current);
+    --color-ds-blanket: var(--token--ds-blanket);
+    --color-ds-blanket-selected: var(--token--ds-blanket-selected);
+    --color-ds-blanket-danger: var(--token--ds-blanket-danger);
+    --color-ds-interaction-hovered: var(--token--ds-interaction-hovered);
+    --color-ds-interaction-pressed: var(--token--ds-interaction-pressed);
+    --color-ds-skeleton: var(--token--ds-skeleton);
+    --color-ds-skeleton-subtle: var(--token--ds-skeleton-subtle);
+    --color-ds-chart-categorical-1: var(--token--ds-chart-categorical-1);
+    --color-ds-chart-categorical-1-hovered: var(--token--ds-chart-categorical-1-hovered);
+    --color-ds-chart-categorical-2: var(--token--ds-chart-categorical-2);
+    --color-ds-chart-categorical-2-hovered: var(--token--ds-chart-categorical-2-hovered);
+    --color-ds-chart-categorical-3: var(--token--ds-chart-categorical-3);
+    --color-ds-chart-categorical-3-hovered: var(--token--ds-chart-categorical-3-hovered);
+    --color-ds-chart-categorical-4: var(--token--ds-chart-categorical-4);
+    --color-ds-chart-categorical-4-hovered: var(--token--ds-chart-categorical-4-hovered);
+    --color-ds-chart-categorical-5: var(--token--ds-chart-categorical-5);
+    --color-ds-chart-categorical-5-hovered: var(--token--ds-chart-categorical-5-hovered);
+    --color-ds-chart-categorical-6: var(--token--ds-chart-categorical-6);
+    --color-ds-chart-categorical-6-hovered: var(--token--ds-chart-categorical-6-hovered);
+    --color-ds-chart-categorical-7: var(--token--ds-chart-categorical-7);
+    --color-ds-chart-categorical-7-hovered: var(--token--ds-chart-categorical-7-hovered);
+    --color-ds-chart-categorical-8: var(--token--ds-chart-categorical-8);
+    --color-ds-chart-categorical-8-hovered: var(--token--ds-chart-categorical-8-hovered);
+    --color-ds-chart-lime-bold: var(--token--ds-chart-lime-bold);
+    --color-ds-chart-lime-bold-hovered: var(--token--ds-chart-lime-bold-hovered);
+    --color-ds-chart-lime-bolder: var(--token--ds-chart-lime-bolder);
+    --color-ds-chart-lime-bolder-hovered: var(--token--ds-chart-lime-bolder-hovered);
+    --color-ds-chart-lime-boldest: var(--token--ds-chart-lime-boldest);
+    --color-ds-chart-lime-boldest-hovered: var(--token--ds-chart-lime-boldest-hovered);
+    --color-ds-chart-neutral: var(--token--ds-chart-neutral);
+    --color-ds-chart-neutral-hovered: var(--token--ds-chart-neutral-hovered);
+    --color-ds-chart-red-bold: var(--token--ds-chart-red-bold);
+    --color-ds-chart-red-bold-hovered: var(--token--ds-chart-red-bold-hovered);
+    --color-ds-chart-red-bolder: var(--token--ds-chart-red-bolder);
+    --color-ds-chart-red-bolder-hovered: var(--token--ds-chart-red-bolder-hovered);
+    --color-ds-chart-red-boldest: var(--token--ds-chart-red-boldest);
+    --color-ds-chart-red-boldest-hovered: var(--token--ds-chart-red-boldest-hovered);
+    --color-ds-chart-orange-bold: var(--token--ds-chart-orange-bold);
+    --color-ds-chart-orange-bold-hovered: var(--token--ds-chart-orange-bold-hovered);
+    --color-ds-chart-orange-bolder: var(--token--ds-chart-orange-bolder);
+    --color-ds-chart-orange-bolder-hovered: var(--token--ds-chart-orange-bolder-hovered);
+    --color-ds-chart-orange-boldest: var(--token--ds-chart-orange-boldest);
+    --color-ds-chart-orange-boldest-hovered: var(--token--ds-chart-orange-boldest-hovered);
+    --color-ds-chart-yellow-bold: var(--token--ds-chart-yellow-bold);
+    --color-ds-chart-yellow-bold-hovered: var(--token--ds-chart-yellow-bold-hovered);
+    --color-ds-chart-yellow-bolder: var(--token--ds-chart-yellow-bolder);
+    --color-ds-chart-yellow-bolder-hovered: var(--token--ds-chart-yellow-bolder-hovered);
+    --color-ds-chart-yellow-boldest: var(--token--ds-chart-yellow-boldest);
+    --color-ds-chart-yellow-boldest-hovered: var(--token--ds-chart-yellow-boldest-hovered);
+    --color-ds-chart-green-bold: var(--token--ds-chart-green-bold);
+    --color-ds-chart-green-bold-hovered: var(--token--ds-chart-green-bold-hovered);
+    --color-ds-chart-green-bolder: var(--token--ds-chart-green-bolder);
+    --color-ds-chart-green-bolder-hovered: var(--token--ds-chart-green-bolder-hovered);
+    --color-ds-chart-green-boldest: var(--token--ds-chart-green-boldest);
+    --color-ds-chart-green-boldest-hovered: var(--token--ds-chart-green-boldest-hovered);
+    --color-ds-chart-teal-bold: var(--token--ds-chart-teal-bold);
+    --color-ds-chart-teal-bold-hovered: var(--token--ds-chart-teal-bold-hovered);
+    --color-ds-chart-teal-bolder: var(--token--ds-chart-teal-bolder);
+    --color-ds-chart-teal-bolder-hovered: var(--token--ds-chart-teal-bolder-hovered);
+    --color-ds-chart-teal-boldest: var(--token--ds-chart-teal-boldest);
+    --color-ds-chart-teal-boldest-hovered: var(--token--ds-chart-teal-boldest-hovered);
+    --color-ds-chart-blue-bold: var(--token--ds-chart-blue-bold);
+    --color-ds-chart-blue-bold-hovered: var(--token--ds-chart-blue-bold-hovered);
+    --color-ds-chart-blue-bolder: var(--token--ds-chart-blue-bolder);
+    --color-ds-chart-blue-bolder-hovered: var(--token--ds-chart-blue-bolder-hovered);
+    --color-ds-chart-blue-boldest: var(--token--ds-chart-blue-boldest);
+    --color-ds-chart-blue-boldest-hovered: var(--token--ds-chart-blue-boldest-hovered);
+    --color-ds-chart-purple-bold: var(--token--ds-chart-purple-bold);
+    --color-ds-chart-purple-bold-hovered: var(--token--ds-chart-purple-bold-hovered);
+    --color-ds-chart-purple-bolder: var(--token--ds-chart-purple-bolder);
+    --color-ds-chart-purple-bolder-hovered: var(--token--ds-chart-purple-bolder-hovered);
+    --color-ds-chart-purple-boldest: var(--token--ds-chart-purple-boldest);
+    --color-ds-chart-purple-boldest-hovered: var(--token--ds-chart-purple-boldest-hovered);
+    --color-ds-chart-magenta-bold: var(--token--ds-chart-magenta-bold);
+    --color-ds-chart-magenta-bold-hovered: var(--token--ds-chart-magenta-bold-hovered);
+    --color-ds-chart-magenta-bolder: var(--token--ds-chart-magenta-bolder);
+    --color-ds-chart-magenta-bolder-hovered: var(--token--ds-chart-magenta-bolder-hovered);
+    --color-ds-chart-magenta-boldest: var(--token--ds-chart-magenta-boldest);
+    --color-ds-chart-magenta-boldest-hovered: var(--token--ds-chart-magenta-boldest-hovered);
+    --color-ds-chart-gray-bold: var(--token--ds-chart-gray-bold);
+    --color-ds-chart-gray-bold-hovered: var(--token--ds-chart-gray-bold-hovered);
+    --color-ds-chart-gray-bolder: var(--token--ds-chart-gray-bolder);
+    --color-ds-chart-gray-bolder-hovered: var(--token--ds-chart-gray-bolder-hovered);
+    --color-ds-chart-gray-boldest: var(--token--ds-chart-gray-boldest);
+    --color-ds-chart-gray-boldest-hovered: var(--token--ds-chart-gray-boldest-hovered);
+    --color-ds-chart-brand: var(--token--ds-chart-brand);
+    --color-ds-chart-brand-hovered: var(--token--ds-chart-brand-hovered);
+    --color-ds-chart-danger: var(--token--ds-chart-danger);
+    --color-ds-chart-danger-hovered: var(--token--ds-chart-danger-hovered);
+    --color-ds-chart-danger-bold: var(--token--ds-chart-danger-bold);
+    --color-ds-chart-danger-bold-hovered: var(--token--ds-chart-danger-bold-hovered);
+    --color-ds-chart-warning: var(--token--ds-chart-warning);
+    --color-ds-chart-warning-hovered: var(--token--ds-chart-warning-hovered);
+    --color-ds-chart-warning-bold: var(--token--ds-chart-warning-bold);
+    --color-ds-chart-warning-bold-hovered: var(--token--ds-chart-warning-bold-hovered);
+    --color-ds-chart-success: var(--token--ds-chart-success);
+    --color-ds-chart-success-hovered: var(--token--ds-chart-success-hovered);
+    --color-ds-chart-success-bold: var(--token--ds-chart-success-bold);
+    --color-ds-chart-success-bold-hovered: var(--token--ds-chart-success-bold-hovered);
+    --color-ds-chart-discovery: var(--token--ds-chart-discovery);
+    --color-ds-chart-discovery-hovered: var(--token--ds-chart-discovery-hovered);
+    --color-ds-chart-discovery-bold: var(--token--ds-chart-discovery-bold);
+    --color-ds-chart-discovery-bold-hovered: var(--token--ds-chart-discovery-bold-hovered);
+    --color-ds-chart-information: var(--token--ds-chart-information);
+    --color-ds-chart-information-hovered: var(--token--ds-chart-information-hovered);
+    --color-ds-chart-information-bold: var(--token--ds-chart-information-bold);
+    --color-ds-chart-information-bold-hovered: var(--token--ds-chart-information-bold-hovered);
+    --color-ds-surface: var(--token--ds-surface);
+    --color-ds-surface-hovered: var(--token--ds-surface-hovered);
+    --color-ds-surface-pressed: var(--token--ds-surface-pressed);
+    --color-ds-surface-overlay: var(--token--ds-surface-overlay);
+    --color-ds-surface-overlay-hovered: var(--token--ds-surface-overlay-hovered);
+    --color-ds-surface-overlay-pressed: var(--token--ds-surface-overlay-pressed);
+    --color-ds-surface-raised: var(--token--ds-surface-raised);
+    --color-ds-surface-raised-hovered: var(--token--ds-surface-raised-hovered);
+    --color-ds-surface-raised-pressed: var(--token--ds-surface-raised-pressed);
+    --color-ds-surface-sunken: var(--token--ds-surface-sunken);
+
+    /* Spacing */
+    --spacing-ds-space-0: var(--token--ds-space-0);
+    --spacing-ds-space-025: var(--token--ds-space-025);
+    --spacing-ds-space-050: var(--token--ds-space-050);
+    --spacing-ds-space-075: var(--token--ds-space-075);
+    --spacing-ds-space-100: var(--token--ds-space-100);
+    --spacing-ds-space-150: var(--token--ds-space-150);
+    --spacing-ds-space-200: var(--token--ds-space-200);
+    --spacing-ds-space-250: var(--token--ds-space-250);
+    --spacing-ds-space-300: var(--token--ds-space-300);
+    --spacing-ds-space-400: var(--token--ds-space-400);
+    --spacing-ds-space-500: var(--token--ds-space-500);
+    --spacing-ds-space-600: var(--token--ds-space-600);
+    --spacing-ds-space-800: var(--token--ds-space-800);
+    --spacing-ds-space-1000: var(--token--ds-space-1000);
+    --spacing-ds-space-negative-025: var(--token--ds-space-negative-025);
+    --spacing-ds-space-negative-050: var(--token--ds-space-negative-050);
+    --spacing-ds-space-negative-075: var(--token--ds-space-negative-075);
+    --spacing-ds-space-negative-100: var(--token--ds-space-negative-100);
+    --spacing-ds-space-negative-150: var(--token--ds-space-negative-150);
+    --spacing-ds-space-negative-200: var(--token--ds-space-negative-200);
+    --spacing-ds-space-negative-250: var(--token--ds-space-negative-250);
+    --spacing-ds-space-negative-300: var(--token--ds-space-negative-300);
+    --spacing-ds-space-negative-400: var(--token--ds-space-negative-400);
+
+    /* Typography */
+    /* --ds-font-heading-xxlarge */
+    /* --ds-font-heading-xlarge */
+    /* --ds-font-heading-large */
+    /* --ds-font-heading-medium */
+    /* --ds-font-heading-small */
+    /* --ds-font-heading-xsmall */
+    /* --ds-font-heading-xxsmall */
+    /* --ds-font-body-large */
+    /* --ds-font-body */
+    /* --ds-font-body-small */
+    /* --ds-font-body-UNSAFE_small */
+    /* --ds-font-metric-large */
+    /* --ds-font-metric-medium */
+    /* --ds-font-metric-small */
+    /* --ds-font-code */
+    --font-weight-ds-font-weight-regular: var(--token--ds-font-weight-regular);
+    --font-weight-ds-font-weight-medium: var(--token--ds-font-weight-medium);
+    --font-weight-ds-font-weight-semibold: var(--token--ds-font-weight-semibold);
+    --font-weight-ds-font-weight-bold: var(--token--ds-font-weight-bold);
+    --font-ds-font-family-heading: var(--token--ds-font-family-heading);
+    --font-ds-font-family-body: var(--token--ds-font-family-body);
+    --font-ds-font-family-code: var(--token--ds-font-family-code);
+    /* --font-ds-font-family-brand-heading: var(--token--ds-font-family-brand-heading); */
+    /* --font-ds-font-family-brand-body: var(--token--ds-font-family-brand-body); */
+
+    /* --ds-UNSAFE-textTransformUppercase: uppercase; */
+
+    /* Shapes */
+    --radius-ds-border-radius-050: var(--token--ds-border-radius-050);
+    --radius-ds-border-radius: var(--token--ds-border-radius);
+    --radius-ds-border-radius-100: var(--token--ds-border-radius-100);
+    --radius-ds-border-radius-200: var(--token--ds-border-radius-200);
+    --radius-ds-border-radius-300: var(--token--ds-border-radius-300);
+    --radius-ds-border-radius-400: var(--token--ds-border-radius-400);
+    --radius-ds-border-radius-circle: var(--token--ds-border-radius-circle);
+    --border-width-ds-border-width: var(--token--ds-border-width);
+    --border-width-ds-border-width-0: var(--token--ds-border-width-0);
+    --border-width-ds-border-width-indicator: var(--token--ds-border-width-indicator);
+    --border-width-ds-border-width-outline: var(--token--ds-border-width-outline);
+
+    --shadow-ds-shadow-overlay: var(--token--ds-shadow-overlay);
+
+    /* Breakpoints */
+    --breakpoint-xs: 30rem; /* 480px */
+    --breakpoint-sm: 48rem; /* 768px */
+    --breakpoint-md: 64rem; /* 1024px */
+    --breakpoint-lg: 90rem; /* 1440px */
+    --breakpoint-xl: 110.5rem; /* 1768px */
+
+    /* enum of static durations: `small` = 100ms, `medium` = 350ms, `large` = 700ms and `none` = 0. */
+}
+
+/* Default theme. Done this way to provide intellisense for theme variables. */
+/* :root[data-color-mode="light"] { */
+@theme {
+    /* Colors */
+    --token--ds-text: #292a2e;
+    --token--ds-text-accent-lime: #4c6b1f;
+    --token--ds-text-accent-lime-bolder: #37471f;
+    --token--ds-text-accent-red: #ae2e24;
+    --token--ds-text-accent-red-bolder: #5d1f1a;
+    --token--ds-text-accent-orange: #9e4c00;
+    --token--ds-text-accent-orange-bolder: #693200;
+    --token--ds-text-accent-yellow: #7f5f01;
+    --token--ds-text-accent-yellow-bolder: #533f04;
+    --token--ds-text-accent-green: #216e4e;
+    --token--ds-text-accent-green-bolder: #164b35;
+    --token--ds-text-accent-teal: #206a83;
+    --token--ds-text-accent-teal-bolder: #164555;
+    --token--ds-text-accent-blue: #1558bc;
+    --token--ds-text-accent-blue-bolder: #123263;
+    --token--ds-text-accent-purple: #803fa5;
+    --token--ds-text-accent-purple-bolder: #48245d;
+    --token--ds-text-accent-magenta: #943d73;
+    --token--ds-text-accent-magenta-bolder: #50253f;
+    --token--ds-text-accent-gray: #505258;
+    --token--ds-text-accent-gray-bolder: #1e1f21;
+    --token--ds-text-disabled: #080f214a;
+    --token--ds-text-inverse: #ffffff;
+    --token--ds-text-selected: #1868db;
+    --token--ds-text-brand: #1868db;
+    --token--ds-text-danger: #ae2e24;
+    --token--ds-text-warning: #9e4c00;
+    --token--ds-text-warning-inverse: #292a2e;
+    --token--ds-text-success: #4c6b1f;
+    --token--ds-text-discovery: #803fa5;
+    --token--ds-text-information: #1558bc;
+    --token--ds-text-subtlest: #6b6e76;
+    --token--ds-text-subtle: #505258;
+    --token--ds-link: #1868db;
+    --token--ds-link-pressed: #1558bc;
+    --token--ds-link-visited: #803fa5;
+    --token--ds-link-visited-pressed: #48245d;
+    --token--ds-icon: #292a2e;
+    --token--ds-icon-accent-lime: #6a9a23;
+    --token--ds-icon-accent-red: #c9372c;
+    --token--ds-icon-accent-orange: #e06c00;
+    --token--ds-icon-accent-yellow: #b38600;
+    --token--ds-icon-accent-green: #22a06b;
+    --token--ds-icon-accent-teal: #2898bd;
+    --token--ds-icon-accent-blue: #357de8;
+    --token--ds-icon-accent-purple: #af59e1;
+    --token--ds-icon-accent-magenta: #cd519d;
+    --token--ds-icon-accent-gray: #7d818a;
+    --token--ds-icon-disabled: #080f214a;
+    --token--ds-icon-inverse: #ffffff;
+    --token--ds-icon-selected: #1868db;
+    --token--ds-icon-brand: #1868db;
+    --token--ds-icon-danger: #c9372c;
+    --token--ds-icon-warning: #e06c00;
+    --token--ds-icon-warning-inverse: #292a2e;
+    --token--ds-icon-success: #6a9a23;
+    --token--ds-icon-discovery: #af59e1;
+    --token--ds-icon-information: #357de8;
+    --token--ds-icon-subtlest: #6b6e76;
+    --token--ds-icon-subtle: #505258;
+    --token--ds-border: #0b120e24;
+    --token--ds-border-accent-lime: #6a9a23;
+    --token--ds-border-accent-red: #e2483d;
+    --token--ds-border-accent-orange: #e06c00;
+    --token--ds-border-accent-yellow: #b38600;
+    --token--ds-border-accent-green: #22a06b;
+    --token--ds-border-accent-teal: #2898bd;
+    --token--ds-border-accent-blue: #357de8;
+    --token--ds-border-accent-purple: #af59e1;
+    --token--ds-border-accent-magenta: #cd519d;
+    --token--ds-border-accent-gray: #7d818a;
+    --token--ds-border-disabled: #0515240f;
+    --token--ds-border-focused: #4688ec;
+    --token--ds-border-input: #8c8f97;
+    --token--ds-border-inverse: #ffffff;
+    --token--ds-border-selected: #1868db;
+    --token--ds-border-brand: #1868db;
+    --token--ds-border-danger: #e2483d;
+    --token--ds-border-warning: #e06c00;
+    --token--ds-border-success: #6a9a23;
+    --token--ds-border-discovery: #af59e1;
+    --token--ds-border-information: #357de8;
+    --token--ds-border-bold: #7d818a;
+    --token--ds-background-accent-lime-subtlest: #efffd6;
+    --token--ds-background-accent-lime-subtlest-hovered: #d3f1a7;
+    --token--ds-background-accent-lime-subtlest-pressed: #b3df72;
+    --token--ds-background-accent-lime-subtler: #d3f1a7;
+    --token--ds-background-accent-lime-subtler-hovered: #b3df72;
+    --token--ds-background-accent-lime-subtler-pressed: #94c748;
+    --token--ds-background-accent-lime-subtle: #94c748;
+    --token--ds-background-accent-lime-subtle-hovered: #b3df72;
+    --token--ds-background-accent-lime-subtle-pressed: #d3f1a7;
+    --token--ds-background-accent-lime-bolder: #5b7f24;
+    --token--ds-background-accent-lime-bolder-hovered: #4c6b1f;
+    --token--ds-background-accent-lime-bolder-pressed: #37471f;
+    --token--ds-background-accent-red-subtlest: #ffeceb;
+    --token--ds-background-accent-red-subtlest-hovered: #ffd5d2;
+    --token--ds-background-accent-red-subtlest-pressed: #fd9891;
+    --token--ds-background-accent-red-subtler: #ffd5d2;
+    --token--ds-background-accent-red-subtler-hovered: #fd9891;
+    --token--ds-background-accent-red-subtler-pressed: #f87168;
+    --token--ds-background-accent-red-subtle: #f87168;
+    --token--ds-background-accent-red-subtle-hovered: #fd9891;
+    --token--ds-background-accent-red-subtle-pressed: #ffd5d2;
+    --token--ds-background-accent-red-bolder: #c9372c;
+    --token--ds-background-accent-red-bolder-hovered: #ae2e24;
+    --token--ds-background-accent-red-bolder-pressed: #5d1f1a;
+    --token--ds-background-accent-orange-subtlest: #fff5db;
+    --token--ds-background-accent-orange-subtlest-hovered: #fce4a6;
+    --token--ds-background-accent-orange-subtlest-pressed: #fbc828;
+    --token--ds-background-accent-orange-subtler: #fce4a6;
+    --token--ds-background-accent-orange-subtler-hovered: #fbc828;
+    --token--ds-background-accent-orange-subtler-pressed: #fca700;
+    --token--ds-background-accent-orange-subtle: #fca700;
+    --token--ds-background-accent-orange-subtle-hovered: #fbc828;
+    --token--ds-background-accent-orange-subtle-pressed: #fce4a6;
+    --token--ds-background-accent-orange-bolder: #bd5b00;
+    --token--ds-background-accent-orange-bolder-hovered: #9e4c00;
+    --token--ds-background-accent-orange-bolder-pressed: #693200;
+    --token--ds-background-accent-yellow-subtlest: #fef7c8;
+    --token--ds-background-accent-yellow-subtlest-hovered: #f5e989;
+    --token--ds-background-accent-yellow-subtlest-pressed: #eed12b;
+    --token--ds-background-accent-yellow-subtler: #f5e989;
+    --token--ds-background-accent-yellow-subtler-hovered: #eed12b;
+    --token--ds-background-accent-yellow-subtler-pressed: #ddb30e;
+    --token--ds-background-accent-yellow-subtle: #eed12b;
+    --token--ds-background-accent-yellow-subtle-hovered: #ddb30e;
+    --token--ds-background-accent-yellow-subtle-pressed: #cf9f02;
+    --token--ds-background-accent-yellow-bolder: #946f00;
+    --token--ds-background-accent-yellow-bolder-hovered: #7f5f01;
+    --token--ds-background-accent-yellow-bolder-pressed: #533f04;
+    --token--ds-background-accent-green-subtlest: #dcfff1;
+    --token--ds-background-accent-green-subtlest-hovered: #baf3db;
+    --token--ds-background-accent-green-subtlest-pressed: #7ee2b8;
+    --token--ds-background-accent-green-subtler: #baf3db;
+    --token--ds-background-accent-green-subtler-hovered: #7ee2b8;
+    --token--ds-background-accent-green-subtler-pressed: #4bce97;
+    --token--ds-background-accent-green-subtle: #4bce97;
+    --token--ds-background-accent-green-subtle-hovered: #7ee2b8;
+    --token--ds-background-accent-green-subtle-pressed: #baf3db;
+    --token--ds-background-accent-green-bolder: #1f845a;
+    --token--ds-background-accent-green-bolder-hovered: #216e4e;
+    --token--ds-background-accent-green-bolder-pressed: #164b35;
+    --token--ds-background-accent-teal-subtlest: #e7f9ff;
+    --token--ds-background-accent-teal-subtlest-hovered: #c6edfb;
+    --token--ds-background-accent-teal-subtlest-pressed: #9dd9ee;
+    --token--ds-background-accent-teal-subtler: #c6edfb;
+    --token--ds-background-accent-teal-subtler-hovered: #9dd9ee;
+    --token--ds-background-accent-teal-subtler-pressed: #6cc3e0;
+    --token--ds-background-accent-teal-subtle: #6cc3e0;
+    --token--ds-background-accent-teal-subtle-hovered: #9dd9ee;
+    --token--ds-background-accent-teal-subtle-pressed: #c6edfb;
+    --token--ds-background-accent-teal-bolder: #227d9b;
+    --token--ds-background-accent-teal-bolder-hovered: #206a83;
+    --token--ds-background-accent-teal-bolder-pressed: #164555;
+    --token--ds-background-accent-blue-subtlest: #e9f2fe;
+    --token--ds-background-accent-blue-subtlest-hovered: #cfe1fd;
+    --token--ds-background-accent-blue-subtlest-pressed: #8fb8f6;
+    --token--ds-background-accent-blue-subtler: #cfe1fd;
+    --token--ds-background-accent-blue-subtler-hovered: #8fb8f6;
+    --token--ds-background-accent-blue-subtler-pressed: #669df1;
+    --token--ds-background-accent-blue-subtle: #669df1;
+    --token--ds-background-accent-blue-subtle-hovered: #8fb8f6;
+    --token--ds-background-accent-blue-subtle-pressed: #cfe1fd;
+    --token--ds-background-accent-blue-bolder: #1868db;
+    --token--ds-background-accent-blue-bolder-hovered: #1558bc;
+    --token--ds-background-accent-blue-bolder-pressed: #123263;
+    --token--ds-background-accent-purple-subtlest: #f8eefe;
+    --token--ds-background-accent-purple-subtlest-hovered: #eed7fc;
+    --token--ds-background-accent-purple-subtlest-pressed: #d8a0f7;
+    --token--ds-background-accent-purple-subtler: #eed7fc;
+    --token--ds-background-accent-purple-subtler-hovered: #d8a0f7;
+    --token--ds-background-accent-purple-subtler-pressed: #c97cf4;
+    --token--ds-background-accent-purple-subtle: #c97cf4;
+    --token--ds-background-accent-purple-subtle-hovered: #d8a0f7;
+    --token--ds-background-accent-purple-subtle-pressed: #eed7fc;
+    --token--ds-background-accent-purple-bolder: #964ac0;
+    --token--ds-background-accent-purple-bolder-hovered: #803fa5;
+    --token--ds-background-accent-purple-bolder-pressed: #48245d;
+    --token--ds-background-accent-magenta-subtlest: #ffecf8;
+    --token--ds-background-accent-magenta-subtlest-hovered: #fdd0ec;
+    --token--ds-background-accent-magenta-subtlest-pressed: #f797d2;
+    --token--ds-background-accent-magenta-subtler: #fdd0ec;
+    --token--ds-background-accent-magenta-subtler-hovered: #f797d2;
+    --token--ds-background-accent-magenta-subtler-pressed: #e774bb;
+    --token--ds-background-accent-magenta-subtle: #e774bb;
+    --token--ds-background-accent-magenta-subtle-hovered: #f797d2;
+    --token--ds-background-accent-magenta-subtle-pressed: #fdd0ec;
+    --token--ds-background-accent-magenta-bolder: #ae4787;
+    --token--ds-background-accent-magenta-bolder-hovered: #943d73;
+    --token--ds-background-accent-magenta-bolder-pressed: #50253f;
+    --token--ds-background-accent-gray-subtlest: #f0f1f2;
+    --token--ds-background-accent-gray-subtlest-hovered: #dddee1;
+    --token--ds-background-accent-gray-subtlest-pressed: #b7b9be;
+    --token--ds-background-accent-gray-subtler: #dddee1;
+    --token--ds-background-accent-gray-subtler-hovered: #b7b9be;
+    --token--ds-background-accent-gray-subtler-pressed: #8c8f97;
+    --token--ds-background-accent-gray-subtle: #8c8f97;
+    --token--ds-background-accent-gray-subtle-hovered: #b7b9be;
+    --token--ds-background-accent-gray-subtle-pressed: #dddee1;
+    --token--ds-background-accent-gray-bolder: #6b6e76;
+    --token--ds-background-accent-gray-bolder-hovered: #505258;
+    --token--ds-background-accent-gray-bolder-pressed: #3b3d42;
+    --token--ds-background-disabled: #17171708;
+    --token--ds-background-input: #ffffff;
+    --token--ds-background-input-hovered: #f8f8f8;
+    --token--ds-background-input-pressed: #ffffff;
+    --token--ds-background-inverse-subtle: #00000029;
+    --token--ds-background-inverse-subtle-hovered: #0000003d;
+    --token--ds-background-inverse-subtle-pressed: #00000052;
+    --token--ds-background-neutral: #0515240f;
+    --token--ds-background-neutral-hovered: #0b120e24;
+    --token--ds-background-neutral-pressed: #080f214a;
+    --token--ds-background-neutral-subtle: #00000000;
+    --token--ds-background-neutral-subtle-hovered: #0515240f;
+    --token--ds-background-neutral-subtle-pressed: #0b120e24;
+    --token--ds-background-neutral-bold: #292a2e;
+    --token--ds-background-neutral-bold-hovered: #3b3d42;
+    --token--ds-background-neutral-bold-pressed: #505258;
+    --token--ds-background-selected: #e9f2fe;
+    --token--ds-background-selected-hovered: #cfe1fd;
+    --token--ds-background-selected-pressed: #8fb8f6;
+    --token--ds-background-selected-bold: #1868db;
+    --token--ds-background-selected-bold-hovered: #1558bc;
+    --token--ds-background-selected-bold-pressed: #123263;
+    --token--ds-background-brand-subtlest: #e9f2fe;
+    --token--ds-background-brand-subtlest-hovered: #cfe1fd;
+    --token--ds-background-brand-subtlest-pressed: #8fb8f6;
+    --token--ds-background-brand-bold: #1868db;
+    --token--ds-background-brand-bold-hovered: #1558bc;
+    --token--ds-background-brand-bold-pressed: #123263;
+    --token--ds-background-brand-boldest: #1c2b42;
+    --token--ds-background-brand-boldest-hovered: #123263;
+    --token--ds-background-brand-boldest-pressed: #1558bc;
+    --token--ds-background-danger: #ffeceb;
+    --token--ds-background-danger-hovered: #ffd5d2;
+    --token--ds-background-danger-pressed: #fd9891;
+    --token--ds-background-danger-bold: #c9372c;
+    --token--ds-background-danger-bold-hovered: #ae2e24;
+    --token--ds-background-danger-bold-pressed: #5d1f1a;
+    --token--ds-background-warning: #fff5db;
+    --token--ds-background-warning-hovered: #fce4a6;
+    --token--ds-background-warning-pressed: #fbc828;
+    --token--ds-background-warning-bold: #fbc828;
+    --token--ds-background-warning-bold-hovered: #fca700;
+    --token--ds-background-warning-bold-pressed: #f68909;
+    --token--ds-background-success: #efffd6;
+    --token--ds-background-success-hovered: #d3f1a7;
+    --token--ds-background-success-pressed: #b3df72;
+    --token--ds-background-success-bold: #5b7f24;
+    --token--ds-background-success-bold-hovered: #4c6b1f;
+    --token--ds-background-success-bold-pressed: #37471f;
+    --token--ds-background-discovery: #f8eefe;
+    --token--ds-background-discovery-hovered: #eed7fc;
+    --token--ds-background-discovery-pressed: #d8a0f7;
+    --token--ds-background-discovery-bold: #964ac0;
+    --token--ds-background-discovery-bold-hovered: #803fa5;
+    --token--ds-background-discovery-bold-pressed: #48245d;
+    --token--ds-background-information: #e9f2fe;
+    --token--ds-background-information-hovered: #cfe1fd;
+    --token--ds-background-information-pressed: #8fb8f6;
+    --token--ds-background-information-bold: #1868db;
+    --token--ds-background-information-bold-hovered: #1558bc;
+    --token--ds-background-information-bold-pressed: #123263;
+    --token--ds-blanket: #050c1f75;
+    --token--ds-blanket-selected: #388bff14;
+    --token--ds-blanket-danger: #ef5c4814;
+    --token--ds-interaction-hovered: #00000029;
+    --token--ds-interaction-pressed: #00000052;
+    --token--ds-skeleton: #0515240f;
+    --token--ds-skeleton-subtle: #17171708;
+    --token--ds-chart-categorical-1: #357de8;
+    --token--ds-chart-categorical-1-hovered: #1868db;
+    --token--ds-chart-categorical-2: #82b536;
+    --token--ds-chart-categorical-2-hovered: #6a9a23;
+    --token--ds-chart-categorical-3: #bf63f3;
+    --token--ds-chart-categorical-3-hovered: #af59e1;
+    --token--ds-chart-categorical-4: #f68909;
+    --token--ds-chart-categorical-4-hovered: #e06c00;
+    --token--ds-chart-categorical-5: #1558bc;
+    --token--ds-chart-categorical-5-hovered: #123263;
+    --token--ds-chart-categorical-6: #964ac0;
+    --token--ds-chart-categorical-6-hovered: #803fa5;
+    --token--ds-chart-categorical-7: #42b2d7;
+    --token--ds-chart-categorical-7-hovered: #2898bd;
+    --token--ds-chart-categorical-8: #bd5b00;
+    --token--ds-chart-categorical-8-hovered: #9e4c00;
+    --token--ds-chart-lime-bold: #6a9a23;
+    --token--ds-chart-lime-bold-hovered: #5b7f24;
+    --token--ds-chart-lime-bolder: #5b7f24;
+    --token--ds-chart-lime-bolder-hovered: #4c6b1f;
+    --token--ds-chart-lime-boldest: #4c6b1f;
+    --token--ds-chart-lime-boldest-hovered: #37471f;
+    --token--ds-chart-neutral: #8c8f97;
+    --token--ds-chart-neutral-hovered: #7d818a;
+    --token--ds-chart-red-bold: #f15b50;
+    --token--ds-chart-red-bold-hovered: #e2483d;
+    --token--ds-chart-red-bolder: #e2483d;
+    --token--ds-chart-red-bolder-hovered: #c9372c;
+    --token--ds-chart-red-boldest: #ae2e24;
+    --token--ds-chart-red-boldest-hovered: #5d1f1a;
+    --token--ds-chart-orange-bold: #e06c00;
+    --token--ds-chart-orange-bold-hovered: #bd5b00;
+    --token--ds-chart-orange-bolder: #bd5b00;
+    --token--ds-chart-orange-bolder-hovered: #9e4c00;
+    --token--ds-chart-orange-boldest: #9e4c00;
+    --token--ds-chart-orange-boldest-hovered: #693200;
+    --token--ds-chart-yellow-bold: #b38600;
+    --token--ds-chart-yellow-bold-hovered: #946f00;
+    --token--ds-chart-yellow-bolder: #946f00;
+    --token--ds-chart-yellow-bolder-hovered: #7f5f01;
+    --token--ds-chart-yellow-boldest: #7f5f01;
+    --token--ds-chart-yellow-boldest-hovered: #533f04;
+    --token--ds-chart-green-bold: #22a06b;
+    --token--ds-chart-green-bold-hovered: #1f845a;
+    --token--ds-chart-green-bolder: #1f845a;
+    --token--ds-chart-green-bolder-hovered: #216e4e;
+    --token--ds-chart-green-boldest: #216e4e;
+    --token--ds-chart-green-boldest-hovered: #164b35;
+    --token--ds-chart-teal-bold: #2898bd;
+    --token--ds-chart-teal-bold-hovered: #227d9b;
+    --token--ds-chart-teal-bolder: #227d9b;
+    --token--ds-chart-teal-bolder-hovered: #206a83;
+    --token--ds-chart-teal-boldest: #206a83;
+    --token--ds-chart-teal-boldest-hovered: #164555;
+    --token--ds-chart-blue-bold: #4688ec;
+    --token--ds-chart-blue-bold-hovered: #357de8;
+    --token--ds-chart-blue-bolder: #357de8;
+    --token--ds-chart-blue-bolder-hovered: #1868db;
+    --token--ds-chart-blue-boldest: #1558bc;
+    --token--ds-chart-blue-boldest-hovered: #123263;
+    --token--ds-chart-purple-bold: #bf63f3;
+    --token--ds-chart-purple-bold-hovered: #af59e1;
+    --token--ds-chart-purple-bolder: #af59e1;
+    --token--ds-chart-purple-bolder-hovered: #964ac0;
+    --token--ds-chart-purple-boldest: #803fa5;
+    --token--ds-chart-purple-boldest-hovered: #48245d;
+    --token--ds-chart-magenta-bold: #da62ac;
+    --token--ds-chart-magenta-bold-hovered: #cd519d;
+    --token--ds-chart-magenta-bolder: #cd519d;
+    --token--ds-chart-magenta-bolder-hovered: #ae4787;
+    --token--ds-chart-magenta-boldest: #943d73;
+    --token--ds-chart-magenta-boldest-hovered: #50253f;
+    --token--ds-chart-gray-bold: #8c8f97;
+    --token--ds-chart-gray-bold-hovered: #7d818a;
+    --token--ds-chart-gray-bolder: #7d818a;
+    --token--ds-chart-gray-bolder-hovered: #6b6e76;
+    --token--ds-chart-gray-boldest: #505258;
+    --token--ds-chart-gray-boldest-hovered: #3b3d42;
+    --token--ds-chart-brand: #357de8;
+    --token--ds-chart-brand-hovered: #1868db;
+    --token--ds-chart-danger: #e2483d;
+    --token--ds-chart-danger-hovered: #c9372c;
+    --token--ds-chart-danger-bold: #ae2e24;
+    --token--ds-chart-danger-bold-hovered: #5d1f1a;
+    --token--ds-chart-warning: #f68909;
+    --token--ds-chart-warning-hovered: #e06c00;
+    --token--ds-chart-warning-bold: #bd5b00;
+    --token--ds-chart-warning-bold-hovered: #9e4c00;
+    --token--ds-chart-success: #82b536;
+    --token--ds-chart-success-hovered: #6a9a23;
+    --token--ds-chart-success-bold: #5b7f24;
+    --token--ds-chart-success-bold-hovered: #4c6b1f;
+    --token--ds-chart-discovery: #bf63f3;
+    --token--ds-chart-discovery-hovered: #af59e1;
+    --token--ds-chart-discovery-bold: #803fa5;
+    --token--ds-chart-discovery-bold-hovered: #48245d;
+    --token--ds-chart-information: #357de8;
+    --token--ds-chart-information-hovered: #1868db;
+    --token--ds-chart-information-bold: #1558bc;
+    --token--ds-chart-information-bold-hovered: #123263;
+    --token--ds-surface: #ffffff;
+    --token--ds-surface-hovered: #f0f1f2;
+    --token--ds-surface-pressed: #dddee1;
+    --token--ds-surface-overlay: #ffffff;
+    --token--ds-surface-overlay-hovered: #f0f1f2;
+    --token--ds-surface-overlay-pressed: #dddee1;
+    --token--ds-surface-raised: #ffffff;
+    --token--ds-surface-raised-hovered: #f0f1f2;
+    --token--ds-surface-raised-pressed: #dddee1;
+    --token--ds-surface-sunken: #f8f8f8;
+    --token--ds-shadow-overlay: 0px 8px 12px #1e1f2126, 0px 0px 1px #1e1f214f;
+
+    /* --token--ds-shadow-overflow: 0px 0px 8px #1e1f2129, 0px 0px 1px #1e1f211f;
+    --token--ds-shadow-overflow-perimeter: #1e1f211f;
+    --token--ds-shadow-overflow-spread: #1e1f2129;
+    --token--ds-shadow-overlay: 0px 8px 12px #1e1f2126, 0px 0px 1px #1e1f214f;
+    --token--ds-shadow-raised: 0px 1px 1px #1e1f2140, 0px 0px 1px #1e1f214f;
+    --token--ds-opacity-disabled: 0.4;
+    --token--ds-opacity-loading: 0.2;
+    --token--ds-UNSAFE-transparent: transparent;
+    --token--ds-elevation-surface-current: #ffffff; */
+    --token--ds-elevation-surface-current: #ffffff;
+
+    /* Spacing */
+    --token--ds-space-0: 0rem;
+    --token--ds-space-025: 0.125rem;
+    --token--ds-space-050: 0.25rem;
+    --token--ds-space-075: 0.375rem;
+    --token--ds-space-100: 0.5rem;
+    --token--ds-space-150: 12px;
+    /* --token--ds-space-150: 0.75rem; */
+    --token--ds-space-200: 1rem;
+    --token--ds-space-250: 1.25rem;
+    --token--ds-space-300: 1.5rem;
+    --token--ds-space-400: 2rem;
+    --token--ds-space-500: 2.5rem;
+    --token--ds-space-600: 3rem;
+    --token--ds-space-800: 4rem;
+    --token--ds-space-1000: 5rem;
+    --token--ds-space-negative-025: -0.125rem;
+    --token--ds-space-negative-050: -0.25rem;
+    --token--ds-space-negative-075: -0.375rem;
+    --token--ds-space-negative-100: -0.5rem;
+    --token--ds-space-negative-150: -0.75rem;
+    --token--ds-space-negative-200: -1rem;
+    --token--ds-space-negative-250: -1.25rem;
+    --token--ds-space-negative-300: -1.5rem;
+    --token--ds-space-negative-400: -2rem;
+
+    /* Typography */
+    --token--ds-font-weight-regular: 400;
+    --token--ds-font-weight-medium: 500;
+    --token--ds-font-weight-semibold: 600;
+    --token--ds-font-weight-bold: 653;
+    --token--ds-font-family-heading: "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+    --token--ds-font-family-body: "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+    --token--ds-font-family-code: "Atlassian Mono", ui-monospace, Menlo, "Segoe UI Mono", "Ubuntu Mono", monospace;
+    /* --token--ds-font-family-brand-heading:
+        "Charlie Display", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+    --token--ds-font-family-brand-body: "Charlie Text", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif; */
+
+    /* --ds-UNSAFE-textTransformUppercase: uppercase; */
+
+    /* Shapes */
+    --token--ds-border-radius-050: 0.125rem;
+    --token--ds-border-radius: 0.25rem;
+    --token--ds-border-radius-100: 0.25rem;
+    --token--ds-border-radius-200: 0.5rem;
+    --token--ds-border-radius-300: 0.75rem;
+    --token--ds-border-radius-400: 1rem;
+    --token--ds-border-radius-circle: 2002rem;
+    --token--ds-border-width: 0.0625rem;
+    --token--ds-border-width-0: 0rem;
+    --token--ds-border-width-indicator: 0.1875rem;
+    --token--ds-border-width-outline: 0.125rem;
+
+    --token--ds-animation-duration-none: 0ms;
+    --token--ds-animation-duration-small: 100ms;
+    --token--ds-animation-duration-medium: 350ms;
+    --token--ds-animation-duration-large: 700ms;
+}
+
+:root[data-color-mode="dark"] {
+    /* Colors */
+    --token--ds-text: #bfc1c4;
+    --token--ds-text-accent-lime: #b3df72;
+    --token--ds-text-accent-lime-bolder: #d3f1a7;
+    --token--ds-text-accent-red: #fd9891;
+    --token--ds-text-accent-red-bolder: #ffd5d2;
+    --token--ds-text-accent-orange: #fbc828;
+    --token--ds-text-accent-orange-bolder: #fce4a6;
+    --token--ds-text-accent-yellow: #eed12b;
+    --token--ds-text-accent-yellow-bolder: #f5e989;
+    --token--ds-text-accent-green: #7ee2b8;
+    --token--ds-text-accent-green-bolder: #baf3db;
+    --token--ds-text-accent-teal: #9dd9ee;
+    --token--ds-text-accent-teal-bolder: #c6edfb;
+    --token--ds-text-accent-blue: #8fb8f6;
+    --token--ds-text-accent-blue-bolder: #cfe1fd;
+    --token--ds-text-accent-purple: #d8a0f7;
+    --token--ds-text-accent-purple-bolder: #eed7fc;
+    --token--ds-text-accent-magenta: #f797d2;
+    --token--ds-text-accent-magenta-bolder: #fdd0ec;
+    --token--ds-text-accent-gray: #a9abaf;
+    --token--ds-text-accent-gray-bolder: #e2e3e4;
+    --token--ds-text-disabled: #e5e9f640;
+    --token--ds-text-inverse: #1f1f21;
+    --token--ds-text-selected: #669df1;
+    --token--ds-text-brand: #669df1;
+    --token--ds-text-danger: #fd9891;
+    --token--ds-text-warning: #fbc828;
+    --token--ds-text-warning-inverse: #1f1f21;
+    --token--ds-text-success: #b3df72;
+    --token--ds-text-discovery: #d8a0f7;
+    --token--ds-text-information: #8fb8f6;
+    --token--ds-text-subtlest: #96999e;
+    --token--ds-text-subtle: #a9abaf;
+    --token--ds-link: #669df1;
+    --token--ds-link-pressed: #8fb8f6;
+    --token--ds-link-visited: #d8a0f7;
+    --token--ds-link-visited-pressed: #eed7fc;
+    --token--ds-icon: #cecfd2;
+    --token--ds-icon-accent-lime: #82b536;
+    --token--ds-icon-accent-red: #e2483d;
+    --token--ds-icon-accent-orange: #f68909;
+    --token--ds-icon-accent-yellow: #eed12b;
+    --token--ds-icon-accent-green: #2abb7f;
+    --token--ds-icon-accent-teal: #42b2d7;
+    --token--ds-icon-accent-blue: #4688ec;
+    --token--ds-icon-accent-purple: #bf63f3;
+    --token--ds-icon-accent-magenta: #da62ac;
+    --token--ds-icon-accent-gray: #7e8188;
+    --token--ds-icon-disabled: #e5e9f640;
+    --token--ds-icon-inverse: #1f1f21;
+    --token--ds-icon-selected: #669df1;
+    --token--ds-icon-brand: #669df1;
+    --token--ds-icon-danger: #f15b50;
+    --token--ds-icon-warning: #fbc828;
+    --token--ds-icon-warning-inverse: #1f1f21;
+    --token--ds-icon-success: #b3df72;
+    --token--ds-icon-discovery: #bf63f3;
+    --token--ds-icon-information: #4688ec;
+    --token--ds-icon-subtlest: #96999e;
+    --token--ds-icon-subtle: #a9abaf;
+    --token--ds-border: #e3e4f21f;
+    --token--ds-border-accent-lime: #82b536;
+    --token--ds-border-accent-red: #f15b50;
+    --token--ds-border-accent-orange: #f68909;
+    --token--ds-border-accent-yellow: #cf9f02;
+    --token--ds-border-accent-green: #2abb7f;
+    --token--ds-border-accent-teal: #42b2d7;
+    --token--ds-border-accent-blue: #4688ec;
+    --token--ds-border-accent-purple: #bf63f3;
+    --token--ds-border-accent-magenta: #da62ac;
+    --token--ds-border-accent-gray: #7e8188;
+    --token--ds-border-disabled: #ceced912;
+    --token--ds-border-focused: #8fb8f6;
+    --token--ds-border-input: #7e8188;
+    --token--ds-border-inverse: #18191a;
+    --token--ds-border-selected: #669df1;
+    --token--ds-border-brand: #669df1;
+    --token--ds-border-danger: #f15b50;
+    --token--ds-border-warning: #f68909;
+    --token--ds-border-success: #82b536;
+    --token--ds-border-discovery: #bf63f3;
+    --token--ds-border-information: #4688ec;
+    --token--ds-border-bold: #7e8188;
+    --token--ds-background-accent-lime-subtlest: #28311b;
+    --token--ds-background-accent-lime-subtlest-hovered: #37471f;
+    --token--ds-background-accent-lime-subtlest-pressed: #4c6b1f;
+    --token--ds-background-accent-lime-subtler: #37471f;
+    --token--ds-background-accent-lime-subtler-hovered: #4c6b1f;
+    --token--ds-background-accent-lime-subtler-pressed: #5b7f24;
+    --token--ds-background-accent-lime-subtle: #4c6b1f;
+    --token--ds-background-accent-lime-subtle-hovered: #37471f;
+    --token--ds-background-accent-lime-subtle-pressed: #28311b;
+    --token--ds-background-accent-lime-bolder: #94c748;
+    --token--ds-background-accent-lime-bolder-hovered: #b3df72;
+    --token--ds-background-accent-lime-bolder-pressed: #d3f1a7;
+    --token--ds-background-accent-red-subtlest: #42221f;
+    --token--ds-background-accent-red-subtlest-hovered: #5d1f1a;
+    --token--ds-background-accent-red-subtlest-pressed: #ae2e24;
+    --token--ds-background-accent-red-subtler: #5d1f1a;
+    --token--ds-background-accent-red-subtler-hovered: #ae2e24;
+    --token--ds-background-accent-red-subtler-pressed: #c9372c;
+    --token--ds-background-accent-red-subtle: #ae2e24;
+    --token--ds-background-accent-red-subtle-hovered: #5d1f1a;
+    --token--ds-background-accent-red-subtle-pressed: #42221f;
+    --token--ds-background-accent-red-bolder: #f87168;
+    --token--ds-background-accent-red-bolder-hovered: #fd9891;
+    --token--ds-background-accent-red-bolder-pressed: #ffd5d2;
+    --token--ds-background-accent-orange-subtlest: #3a2c1f;
+    --token--ds-background-accent-orange-subtlest-hovered: #693200;
+    --token--ds-background-accent-orange-subtlest-pressed: #9e4c00;
+    --token--ds-background-accent-orange-subtler: #693200;
+    --token--ds-background-accent-orange-subtler-hovered: #9e4c00;
+    --token--ds-background-accent-orange-subtler-pressed: #bd5b00;
+    --token--ds-background-accent-orange-subtle: #9e4c00;
+    --token--ds-background-accent-orange-subtle-hovered: #693200;
+    --token--ds-background-accent-orange-subtle-pressed: #3a2c1f;
+    --token--ds-background-accent-orange-bolder: #fca700;
+    --token--ds-background-accent-orange-bolder-hovered: #fbc828;
+    --token--ds-background-accent-orange-bolder-pressed: #fce4a6;
+    --token--ds-background-accent-yellow-subtlest: #332e1b;
+    --token--ds-background-accent-yellow-subtlest-hovered: #533f04;
+    --token--ds-background-accent-yellow-subtlest-pressed: #7f5f01;
+    --token--ds-background-accent-yellow-subtler: #533f04;
+    --token--ds-background-accent-yellow-subtler-hovered: #7f5f01;
+    --token--ds-background-accent-yellow-subtler-pressed: #946f00;
+    --token--ds-background-accent-yellow-subtle: #7f5f01;
+    --token--ds-background-accent-yellow-subtle-hovered: #533f04;
+    --token--ds-background-accent-yellow-subtle-pressed: #332e1b;
+    --token--ds-background-accent-yellow-bolder: #ddb30e;
+    --token--ds-background-accent-yellow-bolder-hovered: #eed12b;
+    --token--ds-background-accent-yellow-bolder-pressed: #f5e989;
+    --token--ds-background-accent-green-subtlest: #1c3329;
+    --token--ds-background-accent-green-subtlest-hovered: #164b35;
+    --token--ds-background-accent-green-subtlest-pressed: #216e4e;
+    --token--ds-background-accent-green-subtler: #164b35;
+    --token--ds-background-accent-green-subtler-hovered: #216e4e;
+    --token--ds-background-accent-green-subtler-pressed: #1f845a;
+    --token--ds-background-accent-green-subtle: #216e4e;
+    --token--ds-background-accent-green-subtle-hovered: #164b35;
+    --token--ds-background-accent-green-subtle-pressed: #1c3329;
+    --token--ds-background-accent-green-bolder: #4bce97;
+    --token--ds-background-accent-green-bolder-hovered: #7ee2b8;
+    --token--ds-background-accent-green-bolder-pressed: #baf3db;
+    --token--ds-background-accent-teal-subtlest: #1e3137;
+    --token--ds-background-accent-teal-subtlest-hovered: #164555;
+    --token--ds-background-accent-teal-subtlest-pressed: #206a83;
+    --token--ds-background-accent-teal-subtler: #164555;
+    --token--ds-background-accent-teal-subtler-hovered: #206a83;
+    --token--ds-background-accent-teal-subtler-pressed: #227d9b;
+    --token--ds-background-accent-teal-subtle: #206a83;
+    --token--ds-background-accent-teal-subtle-hovered: #164555;
+    --token--ds-background-accent-teal-subtle-pressed: #1e3137;
+    --token--ds-background-accent-teal-bolder: #6cc3e0;
+    --token--ds-background-accent-teal-bolder-hovered: #9dd9ee;
+    --token--ds-background-accent-teal-bolder-pressed: #c6edfb;
+    --token--ds-background-accent-blue-subtlest: #1c2b42;
+    --token--ds-background-accent-blue-subtlest-hovered: #123263;
+    --token--ds-background-accent-blue-subtlest-pressed: #1558bc;
+    --token--ds-background-accent-blue-subtler: #123263;
+    --token--ds-background-accent-blue-subtler-hovered: #1558bc;
+    --token--ds-background-accent-blue-subtler-pressed: #1868db;
+    --token--ds-background-accent-blue-subtle: #1558bc;
+    --token--ds-background-accent-blue-subtle-hovered: #123263;
+    --token--ds-background-accent-blue-subtle-pressed: #1c2b42;
+    --token--ds-background-accent-blue-bolder: #669df1;
+    --token--ds-background-accent-blue-bolder-hovered: #8fb8f6;
+    --token--ds-background-accent-blue-bolder-pressed: #cfe1fd;
+    --token--ds-background-accent-purple-subtlest: #35243f;
+    --token--ds-background-accent-purple-subtlest-hovered: #48245d;
+    --token--ds-background-accent-purple-subtlest-pressed: #803fa5;
+    --token--ds-background-accent-purple-subtler: #48245d;
+    --token--ds-background-accent-purple-subtler-hovered: #803fa5;
+    --token--ds-background-accent-purple-subtler-pressed: #964ac0;
+    --token--ds-background-accent-purple-subtle: #803fa5;
+    --token--ds-background-accent-purple-subtle-hovered: #48245d;
+    --token--ds-background-accent-purple-subtle-pressed: #35243f;
+    --token--ds-background-accent-purple-bolder: #c97cf4;
+    --token--ds-background-accent-purple-bolder-hovered: #d8a0f7;
+    --token--ds-background-accent-purple-bolder-pressed: #eed7fc;
+    --token--ds-background-accent-magenta-subtlest: #3d2232;
+    --token--ds-background-accent-magenta-subtlest-hovered: #50253f;
+    --token--ds-background-accent-magenta-subtlest-pressed: #943d73;
+    --token--ds-background-accent-magenta-subtler: #50253f;
+    --token--ds-background-accent-magenta-subtler-hovered: #943d73;
+    --token--ds-background-accent-magenta-subtler-pressed: #ae4787;
+    --token--ds-background-accent-magenta-subtle: #943d73;
+    --token--ds-background-accent-magenta-subtle-hovered: #50253f;
+    --token--ds-background-accent-magenta-subtle-pressed: #3d2232;
+    --token--ds-background-accent-magenta-bolder: #e774bb;
+    --token--ds-background-accent-magenta-bolder-hovered: #f797d2;
+    --token--ds-background-accent-magenta-bolder-pressed: #fdd0ec;
+    --token--ds-background-accent-gray-subtlest: #303134;
+    --token--ds-background-accent-gray-subtlest-hovered: #3d3f43;
+    --token--ds-background-accent-gray-subtlest-pressed: #4b4d51;
+    --token--ds-background-accent-gray-subtler: #4b4d51;
+    --token--ds-background-accent-gray-subtler-hovered: #63666b;
+    --token--ds-background-accent-gray-subtler-pressed: #7e8188;
+    --token--ds-background-accent-gray-subtle: #63666b;
+    --token--ds-background-accent-gray-subtle-hovered: #4b4d51;
+    --token--ds-background-accent-gray-subtle-pressed: #3d3f43;
+    --token--ds-background-accent-gray-bolder: #96999e;
+    --token--ds-background-accent-gray-bolder-hovered: #a9abaf;
+    --token--ds-background-accent-gray-bolder-pressed: #bfc1c4;
+    --token--ds-background-disabled: #bdbdbd0a;
+    --token--ds-background-input: #242528;
+    --token--ds-background-input-hovered: #2b2c2f;
+    --token--ds-background-input-pressed: #242528;
+    --token--ds-background-inverse-subtle: #ffffff29;
+    --token--ds-background-inverse-subtle-hovered: #ffffff3d;
+    --token--ds-background-inverse-subtle-pressed: #ffffff52;
+    --token--ds-background-neutral: #ceced912;
+    --token--ds-background-neutral-hovered: #e3e4f21f;
+    --token--ds-background-neutral-pressed: #e5e9f640;
+    --token--ds-background-neutral-subtle: #00000000;
+    --token--ds-background-neutral-subtle-hovered: #ceced912;
+    --token--ds-background-neutral-subtle-pressed: #e3e4f21f;
+    --token--ds-background-neutral-bold: #cecfd2;
+    --token--ds-background-neutral-bold-hovered: #bfc1c4;
+    --token--ds-background-neutral-bold-pressed: #a9abaf;
+    --token--ds-background-selected: #1c2b42;
+    --token--ds-background-selected-hovered: #123263;
+    --token--ds-background-selected-pressed: #1558bc;
+    --token--ds-background-selected-bold: #669df1;
+    --token--ds-background-selected-bold-hovered: #8fb8f6;
+    --token--ds-background-selected-bold-pressed: #cfe1fd;
+    --token--ds-background-brand-subtlest: #1c2b42;
+    --token--ds-background-brand-subtlest-hovered: #123263;
+    --token--ds-background-brand-subtlest-pressed: #1558bc;
+    --token--ds-background-brand-bold: #669df1;
+    --token--ds-background-brand-bold-hovered: #8fb8f6;
+    --token--ds-background-brand-bold-pressed: #cfe1fd;
+    --token--ds-background-brand-boldest: #e9f2fe;
+    --token--ds-background-brand-boldest-hovered: #cfe1fd;
+    --token--ds-background-brand-boldest-pressed: #8fb8f6;
+    --token--ds-background-danger: #42221f;
+    --token--ds-background-danger-hovered: #5d1f1a;
+    --token--ds-background-danger-pressed: #ae2e24;
+    --token--ds-background-danger-bold: #f87168;
+    --token--ds-background-danger-bold-hovered: #fd9891;
+    --token--ds-background-danger-bold-pressed: #ffd5d2;
+    --token--ds-background-warning: #3a2c1f;
+    --token--ds-background-warning-hovered: #693200;
+    --token--ds-background-warning-pressed: #9e4c00;
+    --token--ds-background-warning-bold: #fbc828;
+    --token--ds-background-warning-bold-hovered: #fca700;
+    --token--ds-background-warning-bold-pressed: #f68909;
+    --token--ds-background-success: #28311b;
+    --token--ds-background-success-hovered: #37471f;
+    --token--ds-background-success-pressed: #4c6b1f;
+    --token--ds-background-success-bold: #94c748;
+    --token--ds-background-success-bold-hovered: #b3df72;
+    --token--ds-background-success-bold-pressed: #d3f1a7;
+    --token--ds-background-discovery: #35243f;
+    --token--ds-background-discovery-hovered: #48245d;
+    --token--ds-background-discovery-pressed: #803fa5;
+    --token--ds-background-discovery-bold: #c97cf4;
+    --token--ds-background-discovery-bold-hovered: #d8a0f7;
+    --token--ds-background-discovery-bold-pressed: #eed7fc;
+    --token--ds-background-information: #1c2b42;
+    --token--ds-background-information-hovered: #123263;
+    --token--ds-background-information-pressed: #1558bc;
+    --token--ds-background-information-bold: #669df1;
+    --token--ds-background-information-bold-hovered: #8fb8f6;
+    --token--ds-background-information-bold-pressed: #cfe1fd;
+    --token--ds-blanket: #10121499;
+    --token--ds-blanket-selected: #1d7afc14;
+    --token--ds-blanket-danger: #e3493514;
+    --token--ds-interaction-hovered: #ffffff33;
+    --token--ds-interaction-pressed: #ffffff5c;
+    --token--ds-skeleton: #ceced912;
+    --token--ds-skeleton-subtle: #bdbdbd0a;
+    --token--ds-chart-categorical-1: #4688ec;
+    --token--ds-chart-categorical-1-hovered: #669df1;
+    --token--ds-chart-categorical-2: #94c748;
+    --token--ds-chart-categorical-2-hovered: #b3df72;
+    --token--ds-chart-categorical-3: #c97cf4;
+    --token--ds-chart-categorical-3-hovered: #d8a0f7;
+    --token--ds-chart-categorical-4: #fca700;
+    --token--ds-chart-categorical-4-hovered: #fbc828;
+    --token--ds-chart-categorical-5: #1558bc;
+    --token--ds-chart-categorical-5-hovered: #1868db;
+    --token--ds-chart-categorical-6: #964ac0;
+    --token--ds-chart-categorical-6-hovered: #af59e1;
+    --token--ds-chart-categorical-7: #42b2d7;
+    --token--ds-chart-categorical-7-hovered: #6cc3e0;
+    --token--ds-chart-categorical-8: #e06c00;
+    --token--ds-chart-categorical-8-hovered: #f68909;
+    --token--ds-chart-lime-bold: #82b536;
+    --token--ds-chart-lime-bold-hovered: #94c748;
+    --token--ds-chart-lime-bolder: #94c748;
+    --token--ds-chart-lime-bolder-hovered: #b3df72;
+    --token--ds-chart-lime-boldest: #b3df72;
+    --token--ds-chart-lime-boldest-hovered: #d3f1a7;
+    --token--ds-chart-neutral: #7e8188;
+    --token--ds-chart-neutral-hovered: #96999e;
+    --token--ds-chart-red-bold: #e2483d;
+    --token--ds-chart-red-bold-hovered: #f15b50;
+    --token--ds-chart-red-bolder: #f15b50;
+    --token--ds-chart-red-bolder-hovered: #f87168;
+    --token--ds-chart-red-boldest: #fd9891;
+    --token--ds-chart-red-boldest-hovered: #ffd5d2;
+    --token--ds-chart-orange-bold: #f68909;
+    --token--ds-chart-orange-bold-hovered: #fca700;
+    --token--ds-chart-orange-bolder: #fca700;
+    --token--ds-chart-orange-bolder-hovered: #fbc828;
+    --token--ds-chart-orange-boldest: #fbc828;
+    --token--ds-chart-orange-boldest-hovered: #fce4a6;
+    --token--ds-chart-yellow-bold: #cf9f02;
+    --token--ds-chart-yellow-bold-hovered: #ddb30e;
+    --token--ds-chart-yellow-bolder: #ddb30e;
+    --token--ds-chart-yellow-bolder-hovered: #eed12b;
+    --token--ds-chart-yellow-boldest: #eed12b;
+    --token--ds-chart-yellow-boldest-hovered: #f5e989;
+    --token--ds-chart-green-bold: #2abb7f;
+    --token--ds-chart-green-bold-hovered: #4bce97;
+    --token--ds-chart-green-bolder: #4bce97;
+    --token--ds-chart-green-bolder-hovered: #7ee2b8;
+    --token--ds-chart-green-boldest: #7ee2b8;
+    --token--ds-chart-green-boldest-hovered: #baf3db;
+    --token--ds-chart-teal-bold: #42b2d7;
+    --token--ds-chart-teal-bold-hovered: #6cc3e0;
+    --token--ds-chart-teal-bolder: #6cc3e0;
+    --token--ds-chart-teal-bolder-hovered: #9dd9ee;
+    --token--ds-chart-teal-boldest: #9dd9ee;
+    --token--ds-chart-teal-boldest-hovered: #c6edfb;
+    --token--ds-chart-blue-bold: #357de8;
+    --token--ds-chart-blue-bold-hovered: #4688ec;
+    --token--ds-chart-blue-bolder: #4688ec;
+    --token--ds-chart-blue-bolder-hovered: #669df1;
+    --token--ds-chart-blue-boldest: #8fb8f6;
+    --token--ds-chart-blue-boldest-hovered: #cfe1fd;
+    --token--ds-chart-purple-bold: #af59e1;
+    --token--ds-chart-purple-bold-hovered: #bf63f3;
+    --token--ds-chart-purple-bolder: #bf63f3;
+    --token--ds-chart-purple-bolder-hovered: #c97cf4;
+    --token--ds-chart-purple-boldest: #d8a0f7;
+    --token--ds-chart-purple-boldest-hovered: #eed7fc;
+    --token--ds-chart-magenta-bold: #cd519d;
+    --token--ds-chart-magenta-bold-hovered: #da62ac;
+    --token--ds-chart-magenta-bolder: #da62ac;
+    --token--ds-chart-magenta-bolder-hovered: #e774bb;
+    --token--ds-chart-magenta-boldest: #f797d2;
+    --token--ds-chart-magenta-boldest-hovered: #fdd0ec;
+    --token--ds-chart-gray-bold: #7e8188;
+    --token--ds-chart-gray-bold-hovered: #96999e;
+    --token--ds-chart-gray-bolder: #96999e;
+    --token--ds-chart-gray-bolder-hovered: #a9abaf;
+    --token--ds-chart-gray-boldest: #a9abaf;
+    --token--ds-chart-gray-boldest-hovered: #bfc1c4;
+    --token--ds-chart-brand: #4688ec;
+    --token--ds-chart-brand-hovered: #669df1;
+    --token--ds-chart-danger: #e2483d;
+    --token--ds-chart-danger-hovered: #f15b50;
+    --token--ds-chart-danger-bold: #f87168;
+    --token--ds-chart-danger-bold-hovered: #fd9891;
+    --token--ds-chart-warning: #f68909;
+    --token--ds-chart-warning-hovered: #fca700;
+    --token--ds-chart-warning-bold: #fbc828;
+    --token--ds-chart-warning-bold-hovered: #fce4a6;
+    --token--ds-chart-success: #82b536;
+    --token--ds-chart-success-hovered: #94c748;
+    --token--ds-chart-success-bold: #b3df72;
+    --token--ds-chart-success-bold-hovered: #d3f1a7;
+    --token--ds-chart-discovery: #bf63f3;
+    --token--ds-chart-discovery-hovered: #c97cf4;
+    --token--ds-chart-discovery-bold: #d8a0f7;
+    --token--ds-chart-discovery-bold-hovered: #eed7fc;
+    --token--ds-chart-information: #4688ec;
+    --token--ds-chart-information-hovered: #669df1;
+    --token--ds-chart-information-bold: #8fb8f6;
+    --token--ds-chart-information-bold-hovered: #cfe1fd;
+    --token--ds-surface: #1f1f21;
+    --token--ds-surface-hovered: #242528;
+    --token--ds-surface-pressed: #2b2c2f;
+    --token--ds-surface-overlay: #2b2c2f;
+    --token--ds-surface-overlay-hovered: #303134;
+    --token--ds-surface-overlay-pressed: #3d3f43;
+    --token--ds-surface-raised: #242528;
+    --token--ds-surface-raised-hovered: #2b2c2f;
+    --token--ds-surface-raised-pressed: #303134;
+    --token--ds-surface-sunken: #18191a;
+    --token--ds-shadow-overlay: 0px 0px 0px 1px #bdbdbd1f, 0px 8px 12px #0104045c, 0px 0px 1px 1px #01040480;
+
+    /* --ds-shadow-overflow: 0px 0px 12px #0104048f, 0px 0px 1px #01040480;
+    --ds-shadow-overflow-perimeter: #01040480;
+    --ds-shadow-overflow-spread: #0104048f;
+    --ds-shadow-overlay: 0px 0px 0px 1px #bdbdbd1f, 0px 8px 12px #0104045c, 0px 0px 1px 1px #01040480;
+    --ds-shadow-raised: 0px 0px 0px 1px #00000000, 0px 1px 1px #01040480, 0px 0px 1px #01040480;
+    --ds-opacity-disabled: 0.4;
+    --ds-opacity-loading: 0.2;
+    --ds-UNSAFE-transparent: transparent;
+    --ds-elevation-surface-current: #1f1f21; */
+    --token--ds-elevation-surface-current: #1f1f21;
+
+    /* Spacing */
+    --token--ds-space-0: 0rem;
+    --token--ds-space-025: 0.125rem;
+    --token--ds-space-050: 0.25rem;
+    --token--ds-space-075: 0.375rem;
+    --token--ds-space-100: 0.5rem;
+    --token--ds-space-150: 0.75rem;
+    --token--ds-space-200: 1rem;
+    --token--ds-space-250: 1.25rem;
+    --token--ds-space-300: 1.5rem;
+    --token--ds-space-400: 2rem;
+    --token--ds-space-500: 2.5rem;
+    --token--ds-space-600: 3rem;
+    --token--ds-space-800: 4rem;
+    --token--ds-space-1000: 5rem;
+    --token--ds-space-negative-025: -0.125rem;
+    --token--ds-space-negative-050: -0.25rem;
+    --token--ds-space-negative-075: -0.375rem;
+    --token--ds-space-negative-100: -0.5rem;
+    --token--ds-space-negative-150: -0.75rem;
+    --token--ds-space-negative-200: -1rem;
+    --token--ds-space-negative-250: -1.25rem;
+    --token--ds-space-negative-300: -1.5rem;
+    --token--ds-space-negative-400: -2rem;
+
+    /* Typography */
+    --token--ds-font-weight-regular: 400;
+    --token--ds-font-weight-medium: 500;
+    --token--ds-font-weight-semibold: 600;
+    --token--ds-font-weight-bold: 653;
+    --token--ds-font-family-heading: "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+    --token--ds-font-family-body: "Atlassian Sans", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+    --token--ds-font-family-code: "Atlassian Mono", ui-monospace, Menlo, "Segoe UI Mono", "Ubuntu Mono", monospace;
+    /* --token--ds-font-family-brand-heading:
+        "Charlie Display", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif;
+    --token--ds-font-family-brand-body: "Charlie Text", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Ubuntu, "Helvetica Neue", sans-serif; */
+
+    /* --ds-UNSAFE-textTransformUppercase: uppercase; */
+
+    /* Shapes */
+    --token--ds-border-radius-050: 0.125rem;
+    --token--ds-border-radius: 0.25rem;
+    --token--ds-border-radius-100: 0.25rem;
+    --token--ds-border-radius-200: 0.5rem;
+    --token--ds-border-radius-300: 0.75rem;
+    --token--ds-border-radius-400: 1rem;
+    --token--ds-border-radius-circle: 2002rem;
+    --token--ds-border-width: 0.0625rem;
+    --token--ds-border-width-0: 0rem;
+    --token--ds-border-width-indicator: 0.1875rem;
+    --token--ds-border-width-outline: 0.125rem;
+
+    --token--ds-animation-duration-none: 0ms;
+    --token--ds-animation-duration-small: 100ms;
+    --token--ds-animation-duration-medium: 350ms;
+    --token--ds-animation-duration-large: 700ms;
+}
+
+/* .font-family-ibm-plex-sans {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    font-variation-settings: "wdth" 100;
+}
+
+.font-family-ibm-plex-sans-condensed {
+    font-family: "IBM Plex Sans Condensed", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    font-variation-settings: "wdth" 100;
+} */
+
+/* #region Text styles */
+.text-ds-font-heading-xxlarge {
+    /* TODO: Not sure if this is required */
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 2rem;
+    line-height: 2.25rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-heading-xlarge {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 1.75rem;
+    line-height: 2rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-heading-large {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-heading-medium {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-heading-small {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 1rem;
+    line-height: 1.25rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-heading-xsmall {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-heading-xxsmall {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-heading-tiny {
+    font-style: normal;
+    @apply font-ds-font-weight-regular;
+    font-size: 0.625rem;
+    line-height: 1rem;
+    @apply font-ds-font-family-heading;
+}
+
+.text-ds-font-body-large {
+    font-style: normal;
+    @apply font-ds-font-weight-regular;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    @apply font-ds-font-family-body;
+}
+
+.text-ds-font-body {
+    font-style: normal;
+    @apply font-ds-font-weight-regular;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    @apply font-ds-font-family-body;
+}
+
+.text-ds-font-body-small {
+    font-style: normal;
+    @apply font-ds-font-weight-regular;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    @apply font-ds-font-family-body;
+}
+
+.text-ds-font-body-UNSAFE_small {
+    font-style: normal;
+    @apply font-ds-font-weight-regular;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    @apply font-ds-font-family-body;
+}
+
+.text-ds-font-metric-large {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 1.75rem;
+    line-height: 2rem;
+    @apply font-ds-font-family-body;
+}
+
+.text-ds-font-metric-medium {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+    @apply font-ds-font-family-body;
+}
+
+.text-ds-font-metric-small {
+    font-style: normal;
+    @apply font-ds-font-weight-bold;
+    font-size: 1rem;
+    line-height: 1.25rem;
+    @apply font-ds-font-family-body;
+}
+
+.text-ds-font-code {
+    font-style: normal;
+    @apply font-ds-font-weight-regular;
+    font-size: 0.875em;
+    line-height: 1;
+    @apply font-ds-font-family-code;
+}
+
+/* #endregion */
+
+/* #region Animation duration tokens */
+.duration-none {
+    /* @apply transition-none; */
+    @apply duration-[var(--token--ds-animation-duration-none)];
+}
+
+.duration-small {
+    @apply duration-[var(--token--ds-animation-duration-small)];
+}
+
+.duration-medium {
+    @apply duration-[var(--token--ds-animation-duration-medium)];
+}
+
+.duration-large {
+    @apply duration-[var(--token--ds-animation-duration-large)];
+}
+/* #endregion */
+
+/* #region Temp outline utilities until I can sort this out */
+.outline-ds-border-width {
+    outline-width: var(--token--ds-border-width);
+}
+
+.-outline-offset-ds-border-width {
+    outline-offset: calc(-1 * var(--token--ds-border-width));
+}
+/* #endregion */
+
+/* #region border width */
+.ds-border-width {
+    border-width: var(--token--ds-border-width);
+}
+/* #endregion */
+
+/* #region input */
+.placeholder-shown\:text-ellipsis:placeholder-shown {
+    text-overflow: ellipsis;
+}
+/* #endregion */
