@@ -62,7 +62,7 @@ export const APP_NAV_SECTIONS: NavSectionConfig[] = [
       { id: "audit", label: "Audit Log", href: "/admin/audit", iconKey: "audit", permission: "audit.view" },
       { id: "settings", label: "Settings", href: "/admin/settings", iconKey: "settings", permission: "settings.manage" },
       { id: "health", label: "System Health", href: "/admin/health", iconKey: "health", permission: "system.health" },
-      { id: "backups", label: "Backup Status", href: "/admin/backups", iconKey: "backups", permission: "system.health", phaseBadge: "P7" },
+      { id: "backups", label: "Backup Status", href: "/admin/backups", iconKey: "backups", permission: "system.health" },
     ],
   },
 ];
