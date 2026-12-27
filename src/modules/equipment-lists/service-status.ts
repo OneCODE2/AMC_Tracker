@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 import {
   evaluateServiceStatus,
   getServiceFrequency,
@@ -47,31 +47,37 @@ export async function loadServiceStatusLookup(
     return { overridesByKey, lastServiceByKey, latestVisitByWarehouse };
   }
 
-  const [overrides, inspections, doneWorkOrders, submittedVisits] = await Promise.all([
+  const [overrides, latestServices, latestVisits] = await Promise.all([
     prisma.warehouseTypeOverride.findMany({
       where: { warehouseId: { in: warehouseIds } },
       select: { warehouseId: true, equipmentTypeId: true, inspectionIntervalDays: true, updatedAt: true },
     }),
-    prisma.inspection.findMany({
-      where: { companyId, warehouseId: { in: warehouseIds }, deletedAt: null },
-      select: { warehouseId: true, inspectedOn: true, listLine: { select: { equipmentTypeId: true } } },
-      orderBy: { inspectedOn: "desc" },
-    }),
-    prisma.workOrder.findMany({
-      where: {
-        companyId,
-        warehouseId: { in: warehouseIds },
-        deletedAt: null,
-        equipmentTypeId: { not: null },
-        statusCode: { in: ["DONE", "VERIFIED"] },
-      },
-      select: { warehouseId: true, equipmentTypeId: true, reportedOn: true },
-      orderBy: { reportedOn: "desc" },
-    }),
-    prisma.visit.findMany({
+    // Aggregate latest inspection/work-order date per (warehouse, equipmentType) in Postgres
+    // instead of downloading full historical tables to Node.js.
+    prisma.$queryRaw<Array<{ warehouse_id: string; equipment_type_id: string; last_date: Date }>>`
+      SELECT warehouse_id, equipment_type_id, MAX(service_date) AS last_date
+      FROM (
+        SELECT i.warehouse_id, ell.equipment_type_id, i.inspected_on AS service_date
+        FROM inspections i
+        INNER JOIN equipment_list_lines ell ON ell.id = i.list_line_id
+        WHERE i.company_id = ${companyId}::uuid
+          AND i.warehouse_id IN (${Prisma.join(warehouseIds.map((id) => Prisma.sql`${id}::uuid`))})
+          AND i.deleted_at IS NULL
+        UNION ALL
+        SELECT wo.warehouse_id, wo.equipment_type_id, wo.reported_on AS service_date
+        FROM work_orders wo
+        WHERE wo.company_id = ${companyId}::uuid
+          AND wo.warehouse_id IN (${Prisma.join(warehouseIds.map((id) => Prisma.sql`${id}::uuid`))})
+          AND wo.deleted_at IS NULL
+          AND wo.equipment_type_id IS NOT NULL
+          AND wo.status_code IN ('DONE', 'VERIFIED')
+      ) s
+      GROUP BY warehouse_id, equipment_type_id
+    `,
+    prisma.visit.groupBy({
+      by: ["warehouseId"],
       where: { companyId, warehouseId: { in: warehouseIds }, deletedAt: null, statusCode: "SUBMITTED" },
-      select: { warehouseId: true, visitDate: true },
-      orderBy: { visitDate: "desc" },
+      _max: { visitDate: true },
     }),
   ]);
 
@@ -82,23 +88,13 @@ export async function loadServiceStatusLookup(
     });
   }
 
-  const keepLatest = (key: string, dt: Date) => {
-    const prev = lastServiceByKey.get(key);
-    if (!prev || dt > prev) lastServiceByKey.set(key, dt);
-  };
-  for (const ins of inspections) {
-    if (ins.listLine?.equipmentTypeId) {
-      keepLatest(pairKey(ins.warehouseId, ins.listLine.equipmentTypeId), ins.inspectedOn);
-    }
+  for (const row of latestServices) {
+    lastServiceByKey.set(pairKey(row.warehouse_id, row.equipment_type_id), new Date(row.last_date));
   }
-  for (const wo of doneWorkOrders) {
-    if (wo.equipmentTypeId) {
-      keepLatest(pairKey(wo.warehouseId, wo.equipmentTypeId), wo.reportedOn);
+  for (const v of latestVisits) {
+    if (v._max.visitDate) {
+      latestVisitByWarehouse.set(v.warehouseId, v._max.visitDate);
     }
-  }
-  for (const v of submittedVisits) {
-    const prev = latestVisitByWarehouse.get(v.warehouseId);
-    if (!prev || v.visitDate > prev) latestVisitByWarehouse.set(v.warehouseId, v.visitDate);
   }
 
   return { overridesByKey, lastServiceByKey, latestVisitByWarehouse };

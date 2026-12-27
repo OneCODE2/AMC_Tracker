@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { prisma } from "./db";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "./session";
 
@@ -183,83 +184,95 @@ export function assertWarehouseAccess(
   }
 }
 
-export async function getAuthContextFromCookie(): Promise<AuthContext | null> {
+export const getAuthContextFromCookie = cache(async (): Promise<AuthContext | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   return getAuthContextFromToken(token);
+});
+
+interface AuthLookupRow {
+  user_id: string;
+  email: string;
+  full_name: string;
+  home_company_id: string;
+  is_active: boolean;
+  deleted_at: Date | null;
+  target_company_exists: boolean;
+  assignment_company_id: string | null;
+  site_id: string | null;
+  warehouse_id: string | null;
+  category_id: string | null;
+  role_code: string | null;
+  permissions: string[] | null;
 }
 
 export async function getAuthContextFromToken(token: string | undefined | null): Promise<AuthContext | null> {
   const payload = verifySessionToken(token);
   if (!payload) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: payload.userId },
-    select: {
-      id: true,
-      email: true,
-      fullName: true,
-      companyId: true,
-      isActive: true,
-      deletedAt: true,
-      roleAssignments: {
-        select: {
-          companyId: true,
-          siteId: true,
-          warehouseId: true,
-          categoryId: true,
-          role: {
-            select: {
-              code: true,
-              rolePermissions: {
-                select: {
-                  permission: { select: { code: true } },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
+  // Single SQL round-trip instead of Prisma's 5 sequential nested queries.
+  // Crucial for remote pooled Postgres where every extra round-trip adds 100-300ms.
+  const rows = await prisma.$queryRaw<AuthLookupRow[]>`
+    SELECT
+      u.id AS user_id,
+      u.email,
+      u.full_name,
+      u.company_id AS home_company_id,
+      u.is_active,
+      u.deleted_at,
+      EXISTS (
+        SELECT 1 FROM companies c
+        WHERE c.id = ${payload.companyId}::uuid AND c.deleted_at IS NULL
+      ) AS target_company_exists,
+      ra.company_id AS assignment_company_id,
+      ra.site_id,
+      ra.warehouse_id,
+      ra.category_id,
+      r.code AS role_code,
+      COALESCE(
+        ARRAY_AGG(p.code) FILTER (WHERE p.code IS NOT NULL),
+        ARRAY[]::text[]
+      ) AS permissions
+    FROM users u
+    LEFT JOIN role_assignments ra ON ra.user_id = u.id
+    LEFT JOIN roles r ON r.id = ra.role_id
+    LEFT JOIN role_permissions rp ON rp.role_id = r.id
+    LEFT JOIN permissions p ON p.id = rp.permission_id
+    WHERE u.id = ${payload.userId}::uuid
+    GROUP BY
+      u.id, u.email, u.full_name, u.company_id, u.is_active, u.deleted_at,
+      ra.id, ra.company_id, ra.site_id, ra.warehouse_id, ra.category_id, r.code
+  `;
 
-  if (!user || !user.isActive || user.deletedAt) return null;
+  const first = rows[0];
+  if (!first || !first.is_active || first.deleted_at) return null;
 
-  const isSuperAdmin = user.roleAssignments.some((ra) => ra.role.code === "SUPER_ADMIN");
-  const memberCompanyIds = new Set<string>([
-    user.companyId,
-    ...user.roleAssignments.map((ra) => ra.companyId),
-  ]);
+  const assignments: ScopedRoleAssignment[] = [];
+  let isSuperAdmin = false;
+  const memberCompanyIds = new Set<string>([first.home_company_id]);
 
-  let activeCompanyId = user.companyId;
-  if (payload.companyId !== user.companyId) {
-    if (isSuperAdmin) {
-      const targetCompany = await prisma.company.findFirst({
-        where: { id: payload.companyId, deletedAt: null },
-        select: { id: true },
-      });
-      if (targetCompany) {
-        activeCompanyId = targetCompany.id;
-      }
-    } else if (memberCompanyIds.has(payload.companyId)) {
-      const targetCompany = await prisma.company.findFirst({
-        where: { id: payload.companyId, deletedAt: null },
-        select: { id: true },
-      });
-      if (targetCompany) {
-        activeCompanyId = targetCompany.id;
-      }
-    }
+  for (const row of rows) {
+    if (!row.role_code || !row.assignment_company_id) continue;
+    if (row.role_code === "SUPER_ADMIN") isSuperAdmin = true;
+    memberCompanyIds.add(row.assignment_company_id);
+    assignments.push({
+      roleCode: row.role_code,
+      companyId: row.assignment_company_id,
+      siteId: row.site_id,
+      warehouseId: row.warehouse_id,
+      categoryId: row.category_id,
+      permissions: row.permissions ?? [],
+    });
   }
 
-  const assignments: ScopedRoleAssignment[] = user.roleAssignments.map((ra) => ({
-    roleCode: ra.role.code,
-    companyId: ra.companyId,
-    siteId: ra.siteId,
-    warehouseId: ra.warehouseId,
-    categoryId: ra.categoryId,
-    permissions: ra.role.rolePermissions.map((rp) => rp.permission.code),
-  }));
+  let activeCompanyId = first.home_company_id;
+  if (
+    payload.companyId !== first.home_company_id &&
+    first.target_company_exists &&
+    (isSuperAdmin || memberCompanyIds.has(payload.companyId))
+  ) {
+    activeCompanyId = payload.companyId;
+  }
 
   // When a Super Admin enters another workspace, project their SUPER_ADMIN grant onto activeCompanyId
   // so all workspace-scoped API routes and permission checks work uniformly without special-casing.
@@ -278,11 +291,11 @@ export async function getAuthContextFromToken(token: string | undefined | null):
   }
 
   return {
-    userId: user.id,
-    email: user.email,
-    fullName: user.fullName,
+    userId: first.user_id,
+    email: first.email,
+    fullName: first.full_name,
     companyId: activeCompanyId,
-    homeCompanyId: user.companyId,
+    homeCompanyId: first.home_company_id,
     isSuperAdmin,
     assignments,
   };

@@ -14,35 +14,53 @@ export default async function SiteDashboardPage() {
   if (!ctx) return null;
 
   const scope = resolveAllowedScope(ctx, "org.view");
-  const warehouses = await prisma.warehouse.findMany({
-    where: {
-      companyId: ctx.companyId,
-      deletedAt: null,
-      ...warehouseScopeWhere(scope),
-    },
-    include: {
-      occupancies: { where: { endDate: null }, take: 1, orderBy: { startDate: "desc" } },
-      equipmentLists: {
-        where: { status: "PUBLISHED", deletedAt: null },
-        take: 1,
-        include: { lines: true },
+  const [warehouses, metricsRows] = await Promise.all([
+    prisma.warehouse.findMany({
+      where: {
+        companyId: ctx.companyId,
+        deletedAt: null,
+        ...warehouseScopeWhere(scope),
       },
-    },
-    orderBy: { code: "asc" },
-  });
-
-  const [workspace, workOrderCount, doneSlots, totalSlots, openFlagsCount, statusLookup] = await Promise.all([
-    prisma.company.findUnique({ where: { id: ctx.companyId }, select: { name: true } }),
-    prisma.workOrder.count({ where: { companyId: ctx.companyId, deletedAt: null } }),
-    prisma.scheduleSlot.count({ where: { companyId: ctx.companyId, statusCode: "DONE" } }),
-    prisma.scheduleSlot.count({ where: { companyId: ctx.companyId } }),
-    prisma.dataQualityFlag.count({ where: { companyId: ctx.companyId, status: "OPEN" } }),
-    loadServiceStatusLookup(
-      prisma,
-      ctx.companyId,
-      warehouses.map((w) => w.id),
-    ),
+      include: {
+        occupancies: { where: { endDate: null }, take: 1, orderBy: { startDate: "desc" } },
+        equipmentLists: {
+          where: { status: "PUBLISHED", deletedAt: null },
+          take: 1,
+          include: { lines: { select: { equipmentTypeId: true, presence: true, quantity: true } } },
+        },
+      },
+      orderBy: { code: "asc" },
+    }),
+    prisma.$queryRaw<
+      Array<{
+        workspace_name: string | null;
+        work_order_count: bigint;
+        done_slots: bigint;
+        total_slots: bigint;
+        open_flags_count: bigint;
+      }>
+    >`
+      SELECT
+        (SELECT name FROM companies WHERE id = ${ctx.companyId}::uuid) AS workspace_name,
+        (SELECT COUNT(*) FROM work_orders WHERE company_id = ${ctx.companyId}::uuid AND deleted_at IS NULL) AS work_order_count,
+        (SELECT COUNT(*) FROM schedule_slots WHERE company_id = ${ctx.companyId}::uuid AND status_code = 'DONE') AS done_slots,
+        (SELECT COUNT(*) FROM schedule_slots WHERE company_id = ${ctx.companyId}::uuid) AS total_slots,
+        (SELECT COUNT(*) FROM data_quality_flags WHERE company_id = ${ctx.companyId}::uuid AND status = 'OPEN') AS open_flags_count
+    `,
   ]);
+
+  const metrics = metricsRows[0];
+  const workspace = metrics?.workspace_name ? { name: metrics.workspace_name } : null;
+  const workOrderCount = Number(metrics?.work_order_count ?? 0);
+  const doneSlots = Number(metrics?.done_slots ?? 0);
+  const totalSlots = Number(metrics?.total_slots ?? 0);
+  const openFlagsCount = Number(metrics?.open_flags_count ?? 0);
+
+  const statusLookup = await loadServiceStatusLookup(
+    prisma,
+    ctx.companyId,
+    warehouses.map((w) => w.id),
+  );
 
   const now = new Date();
   const warehouseSummaries = new Map(
