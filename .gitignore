@@ -12,9 +12,9 @@ coverage/
 playwright-report/
 test-results/
 
-# Local storage & backups
-storage/
-backups/
+# Local storage & backups (root only — do not ignore /admin/backups routes!)
+/storage/
+/backups/
 
 # OS / editor
 .DS_Store
