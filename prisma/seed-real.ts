@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/lib/password";
 import {
@@ -22,17 +20,8 @@ async function main() {
     );
   }
 
-  // Apply idempotent SQL invariants/triggers if present
-  const constraintsPath = path.join(process.cwd(), "prisma/sql/constraints.sql");
-  const constraintsSql = readFileSync(constraintsPath, "utf8");
-  const statements = constraintsSql
-    .split(";")
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !s.startsWith("--"));
-
-  // Note: dollar-quoted function body contains semicolons; execute full script safely.
-  await prisma.$executeRawUnsafe(constraintsSql);
-  void statements;
+  // Note: SQL CHECK constraints, partial unique indexes, and append-only triggers
+  // are applied by `prisma migrate deploy` (prisma/migrations/20261227000001_init/migration.sql).
 
   // 1. Real default company (OQ-01: Operator TBD)
   const company = await prisma.company.upsert({
