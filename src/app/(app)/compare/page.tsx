@@ -143,13 +143,13 @@ export default function CompareWarehousesPage() {
       ) : (
         <div className="space-y-ds-space-100">
           <div className="flex flex-wrap items-center gap-ds-space-150 text-[12px] text-ds-text-subtle">
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <Lozenge appearance="success">Set / OK</Lozenge> Frequency set &amp; not yet due
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <Lozenge appearance="removed">Due</Lozenge> Service due or overdue
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <Lozenge appearance="default">Not Set</Lozenge> No frequency configured
             </span>
           </div>

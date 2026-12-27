@@ -34,7 +34,7 @@ export function Modal({
           : "max-w-lg";
 
   return (
-    <HeadlessDialog open={open} onClose={onClose} className="relative z-50">
+    <HeadlessDialog open={open} onClose={onClose} className="relative z-[500]">
       <DialogBackdrop className="fixed inset-0 bg-ds-blanket transition-opacity" />
       <div className="fixed inset-0 flex items-center justify-center p-4 overflow-y-auto">
         <DialogPanel

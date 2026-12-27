@@ -316,7 +316,7 @@ export default function WarehouseDetailPage() {
                         <td className="px-ds-space-200 py-ds-space-100">
                           {line.presence === "PRESENT" ? (
                             <div className="flex flex-col gap-1 min-w-[140px]">
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-2">
                                 {data.canEditFrequency ? (
                                   <select
                                     aria-label={`Service frequency for ${line.typeName}`}
@@ -404,7 +404,7 @@ export default function WarehouseDetailPage() {
                         </span>
                       )}
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       {item.serviceStatus !== "NOT_SET" && <ServiceStatusBadge status={item.serviceStatus} />}
                       <Lozenge appearance="success">{`Qty: ${item.quantity}`}</Lozenge>
                     </div>

@@ -175,10 +175,10 @@ export default function WorkOrderDetailPage() {
               <table className="w-full text-[13px] border-collapse">
                 <thead>
                   <tr className="border-b border-ds-border text-[12px] text-ds-text-subtle text-left">
-                    <th className="py-1.5">Description</th>
-                    <th className="py-1.5">Qty</th>
-                    {meta?.canViewPrices && <th className="py-1.5 text-right">Unit (INR)</th>}
-                    {meta?.canViewPrices && <th className="py-1.5 text-right">Total</th>}
+                    <th className="py-2">Description</th>
+                    <th className="py-2">Qty</th>
+                    {meta?.canViewPrices && <th className="py-2 text-right">Unit (INR)</th>}
+                    {meta?.canViewPrices && <th className="py-2 text-right">Total</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ds-border">
@@ -217,7 +217,7 @@ export default function WorkOrderDetailPage() {
                 <h2 className="text-ds-font-heading-small text-ds-text">Linked Visits ({wo.visits.length})</h2>
                 <ul className="divide-y divide-ds-border text-[13px]">
                   {wo.visits.map((v) => (
-                    <li key={v.visit.id} className="py-1.5 flex items-center justify-between">
+                    <li key={v.visit.id} className="py-2 flex items-center justify-between">
                       <span>{v.visit.visitDate.slice(0, 10)} · {v.visit.rawTechnicianName ?? "Unassigned"}</span>
                       <Lozenge appearance={v.visit.statusCode === "SUBMITTED" ? "success" : "default"}>
                         {formatVisitStatus(v.visit.statusCode)}

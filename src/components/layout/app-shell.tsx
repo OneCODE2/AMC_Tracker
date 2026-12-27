@@ -127,7 +127,7 @@ export function AppShell({
       )}
     >
       {/* 48px Sticky Top Header (mirrors Vesta AdminHeader / WorkspaceHeader) */}
-      <header className="row-start-1 col-span-full sticky top-0 z-[200] h-[48px] flex items-center justify-between gap-ds-space-100 px-ds-space-150 bg-ds-surface border-b border-ds-border">
+      <header className="row-start-1 col-span-full sticky top-0 z-[200] h-12 flex items-center justify-between gap-ds-space-100 px-ds-space-150 bg-ds-surface border-b border-ds-border">
         {/* TopNavStart */}
         <div className="flex items-center gap-ds-space-100 min-w-0">
           <div className="hidden sm:flex">
@@ -171,12 +171,12 @@ export function AppShell({
                 {user.fullName}
               </span>
             </MenuButton>
-            <MenuItems className="absolute right-0 mt-1 w-60 rounded-ds-border-radius-200 bg-ds-surface-overlay border border-ds-border shadow-[var(--token--ds-shadow-overlay)] p-ds-space-075 focus:outline-none z-[300]">
-              <div className="px-ds-space-100 py-ds-space-100 border-b border-ds-border mb-ds-space-050">
+            <MenuItems className="absolute right-0 mt-1 w-60 rounded-ds-border-radius-200 bg-ds-surface-overlay border border-ds-border shadow-[var(--token--ds-shadow-overlay)] p-ds-space-100 focus:outline-none z-[300]">
+              <div className="px-ds-space-100 py-ds-space-100 border-b border-ds-border mb-ds-space-050 flex flex-col gap-1">
                 <p className="text-[13px] font-semibold text-ds-text truncate">{user.fullName}</p>
                 <p className="text-[12px] text-ds-text-subtle truncate">{user.email}</p>
                 {user.roleLabels.length > 0 && (
-                  <p className="mt-1 text-[11px] font-medium text-ds-text-brand truncate">
+                  <p className="text-[11px] font-medium text-ds-text-brand truncate">
                     {user.roleLabels.join(", ")}
                   </p>
                 )}
@@ -208,7 +208,7 @@ export function AppShell({
         className={cn(
           "hidden sm:flex row-start-2 col-start-1 sticky top-[48px] left-0 h-[calc(100svh-48px)] z-[150]",
           "transition-width duration-300 ease-in-out",
-          isExpanded ? "w-[240px]" : "w-[54px]",
+          isExpanded ? "w-60" : "w-14",
         )}
       >
         <nav
@@ -247,7 +247,7 @@ export function AppShell({
                           <>
                             <span className="truncate flex-1">{item.label}</span>
                             {item.phaseBadge && (
-                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
                                 {item.phaseBadge}
                               </span>
                             )}
@@ -279,7 +279,7 @@ export function AppShell({
                     {section.title}
                   </p>
                 )}
-                <ul className="space-y-0.5">
+                <ul className="flex flex-col gap-1">
                   {section.items.map((item) => {
                     const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                     return (
@@ -297,7 +297,7 @@ export function AppShell({
                           {renderIcon(item.iconKey)}
                           <span className="flex-1 truncate">{item.label}</span>
                           {item.phaseBadge && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
                               {item.phaseBadge}
                             </span>
                           )}

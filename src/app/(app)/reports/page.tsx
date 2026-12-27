@@ -124,7 +124,7 @@ export default function ReportsPage() {
                 <Link
                   key={w.id}
                   href={`/warehouses/${w.id}/print`}
-                  className="inline-flex items-center gap-1.5 px-ds-space-150 h-8 rounded-ds-border-radius-100 border border-ds-border bg-ds-surface hover:bg-ds-surface-hovered text-[13px] font-medium text-ds-text"
+                  className="inline-flex items-center gap-2 px-ds-space-150 h-8 rounded-ds-border-radius-100 border border-ds-border bg-ds-surface hover:bg-ds-surface-hovered text-[13px] font-medium text-ds-text"
                 >
                   <Printer className="h-3.5 w-3.5 text-ds-icon-brand" />
                   {w.code} Print View
@@ -146,10 +146,10 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string; hint:
         ? "border-ds-border-danger bg-ds-background-danger"
         : "border-ds-border bg-ds-surface";
   return (
-    <div className={`rounded-ds-border-radius-200 border p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] ${surface}`}>
+    <div className={`rounded-ds-border-radius-200 border p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] flex flex-col gap-1 ${surface}`}>
       <p className="text-[12px] font-semibold text-ds-text-subtle">{label}</p>
-      <p className="mt-1 text-ds-font-metric-medium text-ds-text tabular-nums">{value}</p>
-      <p className="mt-0.5 text-[11px] text-ds-text-subtlest">{hint}</p>
+      <p className="text-ds-font-metric-medium text-ds-text tabular-nums">{value}</p>
+      <p className="text-[11px] text-ds-text-subtlest">{hint}</p>
     </div>
   );
 }
@@ -163,7 +163,7 @@ function ExportCard({ title, description, href }: { title: string; description: 
       </div>
       <a
         href={href}
-        className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-ds-border-radius-100 bg-ds-background-brand-bold text-ds-text-inverse text-[13px] font-medium hover:bg-ds-background-brand-bold-hovered"
+        className="inline-flex items-center justify-center gap-2 h-8 px-ds-space-150 rounded-ds-border-radius-100 bg-ds-background-brand-bold text-ds-text-inverse text-[13px] font-medium hover:bg-ds-background-brand-bold-hovered"
       >
         <Download className="h-3.5 w-3.5" />
         Download Excel

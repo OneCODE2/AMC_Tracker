@@ -148,10 +148,10 @@ export default function ScheduleBoardPage() {
 
 function Card({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface p-ds-space-200 shadow-[var(--token--ds-shadow-raised)]">
+    <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] flex flex-col gap-1">
       <p className="text-[12px] font-semibold text-ds-text-subtle">{label}</p>
-      <p className="mt-1 text-ds-font-metric-medium text-ds-text tabular-nums">{value}</p>
-      <p className="mt-0.5 text-[11px] text-ds-text-subtlest">{hint}</p>
+      <p className="text-ds-font-metric-medium text-ds-text tabular-nums">{value}</p>
+      <p className="text-[11px] text-ds-text-subtlest">{hint}</p>
     </div>
   );
 }

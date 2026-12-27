@@ -41,7 +41,7 @@ export default function AuditLogPage() {
         actions={
           <a
             href="/api/v1/reports/export?type=audit"
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-ds-border-radius-100 border border-ds-border bg-ds-surface hover:bg-ds-surface-hovered text-[13px] font-medium text-ds-text"
+            className="inline-flex items-center gap-2 h-8 px-ds-space-150 rounded-ds-border-radius-100 border border-ds-border bg-ds-surface hover:bg-ds-surface-hovered text-[13px] font-medium text-ds-text"
           >
             <Download className="h-3.5 w-3.5" />
             Export Excel

@@ -201,9 +201,9 @@ export default function ImportsPage() {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-ds-border-radius-100 bg-ds-surface-sunken p-ds-space-150">
+    <div className="rounded-ds-border-radius-100 bg-ds-surface-sunken p-ds-space-150 flex flex-col gap-1">
       <p className="text-[11px] font-semibold text-ds-text-subtlest">{label}</p>
-      <p className="mt-0.5 text-[15px] font-bold text-ds-text tabular-nums">{value}</p>
+      <p className="text-[15px] font-bold text-ds-text tabular-nums">{value}</p>
     </div>
   );
 }
