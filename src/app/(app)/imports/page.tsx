@@ -120,9 +120,9 @@ export default function ImportsPage() {
         <div className="flex items-start gap-ds-space-150">
           <FileSpreadsheet className="h-5 w-5 text-ds-icon-brand mt-0.5" />
           <div>
-            <h2 className="text-ds-font-heading-small text-ds-text">Legacy OCLP Workbook Importer</h2>
+            <h2 className="text-ds-font-heading-small text-ds-text">Excel Workbook Importer</h2>
             <p className="text-[13px] text-ds-text-subtle">
-              Upload an `.xlsx` file or leave blank to read <code>docs/source/AMC_Tracker_OCLP.xlsx</code> directly.
+              Upload an `.xlsx` workbook to preview and import sites, warehouses, equipment lists, and visit logs.
               Undated rows are quarantined and never imported as real work.
             </p>
           </div>
@@ -130,7 +130,7 @@ export default function ImportsPage() {
 
         <input
           ref={fileInputRef}
-          id="oclp-workbook-file"
+          id="workbook-file"
           type="file"
           accept=".xlsx"
           onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
@@ -195,7 +195,7 @@ export default function ImportsPage() {
                 <span className="text-ds-link underline-offset-2 group-hover:underline">Choose a workbook</span> or drag and drop
               </p>
               <p className="text-[12px] text-ds-text-subtle">
-                Accepts <code>.xlsx</code> files only · Leave empty to use <code>docs/source/AMC_Tracker_OCLP.xlsx</code>
+                Accepts <code>.xlsx</code> files only
               </p>
             </div>
           </div>

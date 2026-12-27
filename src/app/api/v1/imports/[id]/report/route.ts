@@ -17,7 +17,7 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
     status: 200,
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="oclp-import-report-${id.slice(0, 8)}.xlsx"`,
+      "Content-Disposition": `attachment; filename="import-report-${id.slice(0, 8)}.xlsx"`,
       "Cache-Control": "no-store",
     },
   });

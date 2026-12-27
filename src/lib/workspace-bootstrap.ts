@@ -23,7 +23,7 @@ export interface ProvisionWorkspaceInput {
 /**
  * Provisions a clean, generic workspace (Company) with default settings,
  * lookups, units of measure, and roles inside a transaction.
- * Does not seed any OCLP-specific sites, warehouses, or demo records.
+ * Does not seed any organization-specific sites, warehouses, or demo records.
  */
 export async function provisionWorkspace(
   tx: Prisma.TransactionClient,

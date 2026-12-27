@@ -118,7 +118,7 @@ export default function PrintableWarehouseRegisterPage() {
           </table>
 
           <div className="pt-8 grid grid-cols-2 gap-8 text-xs">
-            <div className="border-t border-black pt-2">APEX Fire Pro-Tech Representative (Name, Sign &amp; Date)</div>
+            <div className="border-t border-black pt-2">Service Vendor Representative (Name, Sign &amp; Date)</div>
             <div className="border-t border-black pt-2">Facility Manager / Occupant Sign-off (Name, Sign &amp; Date)</div>
           </div>
         </>

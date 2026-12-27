@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-export const SESSION_COOKIE_NAME = "oclp_session";
+export const SESSION_COOKIE_NAME = "amc_session";
 
 const sessionPayloadSchema = z.object({
   userId: z.string().uuid(),

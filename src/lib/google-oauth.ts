@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { z } from "zod";
 import { getSessionSecret } from "./session";
 
-export const GOOGLE_OAUTH_COOKIE_NAME = "oclp_google_oauth";
+export const GOOGLE_OAUTH_COOKIE_NAME = "amc_google_oauth";
 const GOOGLE_AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const GOOGLE_USERINFO_ENDPOINT = "https://openidconnect.googleapis.com/v1/userinfo";

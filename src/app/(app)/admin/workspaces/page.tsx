@@ -331,7 +331,7 @@ export default function AdminWorkspacesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-ds-space-150">
             <TextField
               label="Code"
-              placeholder="ACME"
+              placeholder="WORKSPACE"
               value={newCode}
               onChange={(e) => setNewCode(e.target.value)}
               isRequired
@@ -339,7 +339,7 @@ export default function AdminWorkspacesPage() {
             <div className="sm:col-span-2">
               <TextField
                 label="Workspace Name"
-                placeholder="Acme Logistics Pvt Ltd"
+                placeholder="Workspace or organization name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 isRequired
@@ -367,7 +367,7 @@ export default function AdminWorkspacesPage() {
             <div className="space-y-ds-space-150 rounded-ds-border-radius-200 border border-ds-border bg-ds-surface-sunken p-ds-space-200">
               <TextField
                 label="Admin Full Name"
-                placeholder="Jane Doe"
+                placeholder="Admin full name"
                 value={adminName}
                 onChange={(e) => setAdminName(e.target.value)}
                 isRequired={addAdmin}

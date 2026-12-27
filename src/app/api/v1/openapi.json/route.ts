@@ -82,7 +82,7 @@ const openApiSpec = {
     "/attachments/{id}/download": { get: { summary: "RBAC-protected attachment stream (404 if unassigned)", tags: ["Attachments"] } },
     "/imports/oclp": {
       get: { summary: "List import history", tags: ["Imports"] },
-      post: { summary: "Preview or transactionally apply legacy OCLP workbook (idempotent)", tags: ["Imports"] },
+      post: { summary: "Preview or transactionally apply Excel workbook (idempotent)", tags: ["Imports"] },
     },
     "/imports/{id}/report": { get: { summary: "Download .xlsx error & quarantine report", tags: ["Imports"] } },
     "/reports": { get: { summary: "Dashboard KPIs & monthly AMC rollup", tags: ["Reports"] } },

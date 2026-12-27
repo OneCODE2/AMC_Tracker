@@ -149,7 +149,7 @@ export async function GET(req: Request) {
     status: 200,
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="oclp-${type}-export.xlsx"`,
+      "Content-Disposition": `attachment; filename="amc-${type}-export.xlsx"`,
       "Cache-Control": "no-store",
     },
   });
