@@ -12,6 +12,9 @@ export async function GET(req: Request) {
   const statusFilter = url.searchParams.get("status");
   const billingFilter = url.searchParams.get("billingType");
   const approvalsOnly = url.searchParams.get("approvalsOnly") === "true";
+  const limitParam = Number(url.searchParams.get("limit") || "100");
+  const limit = Number.isFinite(limitParam) ? Math.min(200, Math.max(1, Math.trunc(limitParam))) : 100;
+  const cursor = url.searchParams.get("cursor") || undefined;
 
   const scope = resolveAllowedScope(ctx, "work_order.view");
   const canViewPrices = hasPermission(ctx, "prices.view", { companyId: ctx.companyId });
@@ -30,19 +33,51 @@ export async function GET(req: Request) {
         : {}),
       ...relatedWarehouseScopeWhere(scope),
     },
-    include: {
+    select: {
+      id: true,
+      woNumber: true,
+      reportedOn: true,
+      statusCode: true,
+      billingTypeCode: true,
+      payerTypeCode: true,
+      isUrgent: true,
+      isImported: true,
+      problemText: true,
+      actionText: true,
+      unregisteredOrExcluded: true,
+      createdAt: true,
       warehouse: { select: { id: true, code: true, displayName: true } },
       equipmentType: { select: { id: true, code: true, name: true } },
       createdBy: { select: { id: true, fullName: true } },
       approvedBy: { select: { id: true, fullName: true } },
-      lines: true,
-      visits: { include: { visit: { select: { id: true, visitDate: true, statusCode: true } } } },
+      lines: {
+        select: {
+          id: true,
+          description: true,
+          uomCode: true,
+          quantity: true,
+          unitPrice: true,
+          lineTotal: true,
+          billingTypeCode: true,
+        },
+      },
+      visits: {
+        select: {
+          visit: { select: { id: true, visitDate: true, statusCode: true } },
+        },
+      },
     },
-    orderBy: [{ reportedOn: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ reportedOn: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+    take: limit + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
 
+  const hasMore = workOrders.length > limit;
+  const pageRows = hasMore ? workOrders.slice(0, limit) : workOrders;
+  const nextCursor = hasMore ? pageRows[pageRows.length - 1]?.id ?? null : null;
+
   return NextResponse.json({
-    data: workOrders.map((wo) => ({
+    data: pageRows.map((wo) => ({
       ...wo,
       lines: wo.lines.map((l) => ({
         ...l,
@@ -52,7 +87,7 @@ export async function GET(req: Request) {
         hasPrice: l.unitPrice !== null,
       })),
     })),
-    meta: { canViewPrices, total: workOrders.length },
+    meta: { canViewPrices, total: pageRows.length, hasMore, nextCursor },
   });
 }
 

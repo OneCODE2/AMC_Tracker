@@ -1,40 +1,22 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Lozenge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/dialog";
+import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { TextField } from "@/components/ui/text-field";
-import { formatBillingType, formatWorkOrderStatus } from "@/lib/display-labels";
 import { useToast } from "@/components/ui/toast";
-
-interface WorkOrderRow {
-  id: string;
-  woNumber: string;
-  reportedOn: string;
-  statusCode: string;
-  billingTypeCode: string;
-  isUrgent: boolean;
-  isImported: boolean;
-  problemText: string | null;
-  actionText: string | null;
-  unregisteredOrExcluded: boolean;
-  warehouse: { id: string; code: string };
-  equipmentType: { name: string } | null;
-  visits: Array<{ visit: { id: string } }>;
-  lines: Array<{ unitPrice: number | null; hasPrice: boolean }>;
-}
-
-interface WarehouseOption {
-  id: string;
-  code: string;
-  displayName: string;
-}
+import { ZeroState } from "@/components/ui/zero-state";
+import { useWarehousesQuery, useWorkOrdersQuery } from "@/hooks/use-module-queries";
+import { apiFetch } from "@/lib/api-client";
+import { formatBillingType, formatWorkOrderStatus } from "@/lib/display-labels";
 
 export default function WorkOrdersPage() {
   const qc = useQueryClient();
@@ -48,23 +30,12 @@ export default function WorkOrdersPage() {
   const [isUrgent, setIsUrgent] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const listQuery = useQuery({
-    queryKey: ["work-orders"],
-    queryFn: async () => {
-      const res = await fetch("/api/v1/work-orders");
-      if (!res.ok) throw new Error("Failed to load work orders.");
-      return (await res.json()) as { data: WorkOrderRow[]; meta: { canViewPrices: boolean } };
-    },
-  });
-
-  const whQuery = useQuery({
-    queryKey: ["warehouses"],
-    queryFn: async () => ((await (await fetch("/api/v1/warehouses")).json()) as { data: WarehouseOption[] }).data ?? [],
-  });
+  const listQuery = useWorkOrdersQuery();
+  const whQuery = useWarehousesQuery();
 
   const createWo = useMutation({
-    mutationFn: async () => {
-      const res = await fetch("/api/v1/work-orders", {
+    mutationFn: () =>
+      apiFetch("/api/v1/work-orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -77,12 +48,10 @@ export default function WorkOrdersPage() {
             ? { initialLine: { description: partDesc.trim(), quantity: null, unitPrice: null } }
             : {}),
         }),
-      });
-      const json = (await res.json()) as { error?: { message?: string } };
-      if (!res.ok) throw new Error(json.error?.message ?? "Failed to create work order.");
-    },
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["work-orders"] });
+      void qc.invalidateQueries({ queryKey: ["approvals-inbox"] });
       setOpen(false);
       setProblemText("");
       setPartDesc("");
@@ -90,7 +59,11 @@ export default function WorkOrdersPage() {
       setErr(null);
       showToast({ kind: "success", title: "Fault logged", description: "Price may be added later before approval." });
     },
-    onError: (e) => setErr(e instanceof Error ? e.message : "Failed."),
+    onError: (e) => {
+      const msg = e instanceof Error ? e.message : "Failed to create work order.";
+      setErr(msg);
+      showToast({ kind: "error", title: "Could not log fault", description: msg });
+    },
   });
 
   function onSubmit(e: FormEvent) {
@@ -98,6 +71,8 @@ export default function WorkOrdersPage() {
     setErr(null);
     createWo.mutate();
   }
+
+  const rows = listQuery.data?.data ?? [];
 
   return (
     <div className="space-y-ds-space-250">
@@ -112,55 +87,77 @@ export default function WorkOrdersPage() {
         }
       />
 
-      <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface overflow-x-auto shadow-[var(--token--ds-shadow-raised)]">
-        <table className="w-full border-collapse text-left text-[13px]">
-          <thead>
-            <tr className="border-b border-ds-border bg-ds-surface-sunken text-[12px] font-semibold text-ds-text-subtle">
-              <th className="px-ds-space-200 py-ds-space-100">WO #</th>
-              <th className="px-ds-space-200 py-ds-space-100">Date</th>
-              <th className="px-ds-space-200 py-ds-space-100">WH</th>
-              <th className="px-ds-space-200 py-ds-space-100">Equipment / Problem</th>
-              <th className="px-ds-space-200 py-ds-space-100">Billing</th>
-              <th className="px-ds-space-200 py-ds-space-100">Status</th>
-              <th className="px-ds-space-200 py-ds-space-100">Visits</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-ds-border">
-            {(listQuery.data?.data ?? []).map((wo) => (
-              <tr key={wo.id} className="hover:bg-ds-surface-hovered">
-                <td className="px-ds-space-200 py-ds-space-150 font-mono font-semibold whitespace-nowrap">
-                  <Link href={`/work-orders/${wo.id}`} className="text-ds-link hover:underline">
-                    {wo.woNumber}
-                  </Link>
-                </td>
-                <td className="px-ds-space-200 py-ds-space-150 tabular-nums whitespace-nowrap">
-                  {wo.reportedOn.slice(0, 10)}
-                </td>
-                <td className="px-ds-space-200 py-ds-space-150 font-mono">{wo.warehouse.code}</td>
-                <td className="px-ds-space-200 py-ds-space-150">
-                  <div className="font-medium text-ds-text flex flex-wrap items-center gap-1">
-                    <span>{wo.equipmentType?.name ?? "Unspecified"}</span>
-                    {wo.unregisteredOrExcluded && <Lozenge appearance="moved">Needs Review</Lozenge>}
-                    {wo.isUrgent && <Lozenge appearance="removed">Urgent</Lozenge>}
-                  </div>
-                  <div className="text-[12px] text-ds-text-subtle">{wo.problemText ?? wo.actionText ?? "—"}</div>
-                </td>
-                <td className="px-ds-space-200 py-ds-space-150">
-                  <Lozenge appearance={wo.billingTypeCode === "EXTRA_CHARGEABLE" ? "moved" : "success"}>
-                    {formatBillingType(wo.billingTypeCode)}
-                  </Lozenge>
-                </td>
-                <td className="px-ds-space-200 py-ds-space-150">
-                  <Lozenge appearance={wo.statusCode === "VERIFIED" || wo.statusCode === "DONE" ? "success" : wo.statusCode === "REJECTED" ? "removed" : "inprogress"}>
-                    {formatWorkOrderStatus(wo.statusCode)}
-                  </Lozenge>
-                </td>
-                <td className="px-ds-space-200 py-ds-space-150 tabular-nums">{wo.visits.length}</td>
+      {listQuery.isLoading ? (
+        <TableSkeleton rows={6} columns={7} />
+      ) : listQuery.isError ? (
+        <ErrorState
+          title="Could not load work orders"
+          message={listQuery.error instanceof Error ? listQuery.error.message : "Failed to load work orders."}
+          onRetry={() => void listQuery.refetch()}
+        />
+      ) : rows.length === 0 ? (
+        <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface">
+          <ZeroState
+            title="No work orders logged"
+            description="Report a fault to create your first work order."
+            action={
+              <Button appearance="primary" onClick={() => setOpen(true)}>
+                Report Fault
+              </Button>
+            }
+          />
+        </div>
+      ) : (
+        <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface overflow-x-auto shadow-[var(--token--ds-shadow-raised)]">
+          <table className="w-full border-collapse text-left text-[13px]">
+            <thead>
+              <tr className="border-b border-ds-border bg-ds-surface-sunken text-[12px] font-semibold text-ds-text-subtle">
+                <th className="px-ds-space-200 py-ds-space-100">WO #</th>
+                <th className="px-ds-space-200 py-ds-space-100">Date</th>
+                <th className="px-ds-space-200 py-ds-space-100">WH</th>
+                <th className="px-ds-space-200 py-ds-space-100">Equipment / Problem</th>
+                <th className="px-ds-space-200 py-ds-space-100">Billing</th>
+                <th className="px-ds-space-200 py-ds-space-100">Status</th>
+                <th className="px-ds-space-200 py-ds-space-100">Visits</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-ds-border">
+              {rows.map((wo) => (
+                <tr key={wo.id} className="hover:bg-ds-surface-hovered">
+                  <td className="px-ds-space-200 py-ds-space-150 font-mono font-semibold whitespace-nowrap">
+                    <Link href={`/work-orders/${wo.id}`} className="text-ds-link hover:underline">
+                      {wo.woNumber}
+                    </Link>
+                  </td>
+                  <td className="px-ds-space-200 py-ds-space-150 tabular-nums whitespace-nowrap">
+                    {wo.reportedOn.slice(0, 10)}
+                  </td>
+                  <td className="px-ds-space-200 py-ds-space-150 font-mono">{wo.warehouse.code}</td>
+                  <td className="px-ds-space-200 py-ds-space-150">
+                    <div className="font-medium text-ds-text flex flex-wrap items-center gap-1">
+                      <span>{wo.equipmentType?.name ?? "Unspecified"}</span>
+                      {wo.unregisteredOrExcluded && <Lozenge appearance="moved">Needs Review</Lozenge>}
+                      {wo.isUrgent && <Lozenge appearance="removed">Urgent</Lozenge>}
+                    </div>
+                    <div className="text-[12px] text-ds-text-subtle">{wo.problemText ?? wo.actionText ?? "—"}</div>
+                  </td>
+                  <td className="px-ds-space-200 py-ds-space-150">
+                    <Lozenge appearance={wo.billingTypeCode === "EXTRA_CHARGEABLE" ? "moved" : "success"}>
+                      {formatBillingType(wo.billingTypeCode)}
+                    </Lozenge>
+                  </td>
+                  <td className="px-ds-space-200 py-ds-space-150">
+                    <Lozenge appearance={wo.statusCode === "VERIFIED" || wo.statusCode === "DONE" ? "success" : wo.statusCode === "REJECTED" ? "removed" : "inprogress"}>
+                      {formatWorkOrderStatus(wo.statusCode)}
+                    </Lozenge>
+                  </td>
+                  <td className="px-ds-space-200 py-ds-space-150 tabular-nums">{wo.visits.length}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Report Fault / Create Work Order" size="md">
         <form onSubmit={onSubmit} className="space-y-ds-space-200">

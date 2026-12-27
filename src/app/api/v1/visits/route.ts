@@ -19,6 +19,9 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url);
   const warehouseIdFilter = url.searchParams.get("warehouseId");
+  const limitParam = Number(url.searchParams.get("limit") || "100");
+  const limit = Number.isFinite(limitParam) ? Math.min(200, Math.max(1, Math.trunc(limitParam))) : 100;
+  const cursor = url.searchParams.get("cursor") || undefined;
   const scope = resolveAllowedScope(ctx, "visit.view");
 
   const visits = await prisma.visit.findMany({
@@ -28,16 +31,35 @@ export async function GET(req: Request) {
       ...(warehouseIdFilter ? { warehouseId: warehouseIdFilter } : {}),
       ...relatedWarehouseScopeWhere(scope),
     },
-    include: {
+    select: {
+      id: true,
+      visitDate: true,
+      statusCode: true,
+      rawTechnicianName: true,
+      summary: true,
+      signedByName: true,
+      signedAt: true,
+      isImported: true,
+      isDemo: true,
+      createdAt: true,
       warehouse: { select: { id: true, code: true, displayName: true } },
       scheduleSlot: { select: { id: true, monthNo: true, slotMonth: true, statusCode: true } },
       technician: { select: { id: true, fullName: true } },
       _count: { select: { workOrders: true } },
     },
-    orderBy: [{ visitDate: "desc" }, { createdAt: "desc" }],
+    orderBy: [{ visitDate: "desc" }, { createdAt: "desc" }, { id: "asc" }],
+    take: limit + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
 
-  return NextResponse.json({ data: visits });
+  const hasMore = visits.length > limit;
+  const pageRows = hasMore ? visits.slice(0, limit) : visits;
+  const nextCursor = hasMore ? pageRows[pageRows.length - 1]?.id ?? null : null;
+
+  return NextResponse.json({
+    data: pageRows,
+    meta: { total: pageRows.length, hasMore, nextCursor },
+  });
 }
 
 export async function POST(req: Request) {

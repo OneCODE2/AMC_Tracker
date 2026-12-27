@@ -8,9 +8,14 @@ export async function GET() {
 
   const roles = await prisma.role.findMany({
     where: { companyId: ctx.companyId },
-    include: {
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      description: true,
+      isSystem: true,
       rolePermissions: {
-        include: { permission: true },
+        select: { permission: { select: { code: true } } },
       },
     },
     orderBy: { name: "asc" },

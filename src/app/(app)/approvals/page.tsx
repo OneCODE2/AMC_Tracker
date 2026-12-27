@@ -1,29 +1,15 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Lozenge } from "@/components/ui/badge";
+import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { ZeroState } from "@/components/ui/zero-state";
-
-interface ApprovalRow {
-  id: string;
-  woNumber: string;
-  reportedOn: string;
-  statusCode: string;
-  isUrgent: boolean;
-  problemText: string | null;
-  warehouse: { code: string };
-  lines: Array<{ hasPrice: boolean; lineTotal: number | null }>;
-}
+import { useApprovalsQuery } from "@/hooks/use-module-queries";
 
 export default function ApprovalsInboxPage() {
-  const query = useQuery({
-    queryKey: ["approvals-inbox"],
-    queryFn: async () =>
-      ((await (await fetch("/api/v1/work-orders?approvalsOnly=true")).json()) as { data: ApprovalRow[] }).data ?? [],
-  });
-
+  const query = useApprovalsQuery();
   const rows = query.data ?? [];
 
   return (
@@ -34,7 +20,15 @@ export default function ApprovalsInboxPage() {
         breadcrumbs={[{ label: "Dashboard", href: "/" }, { label: "Approvals" }]}
       />
 
-      {rows.length === 0 ? (
+      {query.isLoading ? (
+        <TableSkeleton rows={5} columns={6} />
+      ) : query.isError ? (
+        <ErrorState
+          title="Could not load approvals"
+          message={query.error instanceof Error ? query.error.message : "Failed to load pending approvals."}
+          onRetry={() => void query.refetch()}
+        />
+      ) : rows.length === 0 ? (
         <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface">
           <ZeroState title="All caught up" description="No chargeable work orders awaiting approval." />
         </div>

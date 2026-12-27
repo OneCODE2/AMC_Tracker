@@ -11,6 +11,20 @@ export async function GET() {
   if (error) return error;
 
   const runs = await prisma.backupRun.findMany({
+    select: {
+      id: true,
+      startedAt: true,
+      completedAt: true,
+      status: true,
+      backupType: true,
+      dbFile: true,
+      attachmentsFile: true,
+      sha256: true,
+      sizeBytes: true,
+      restoreTestStatus: true,
+      restoreTestAt: true,
+      errorMessage: true,
+    },
     orderBy: { startedAt: "desc" },
     take: 30,
   });

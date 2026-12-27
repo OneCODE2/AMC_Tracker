@@ -18,12 +18,17 @@ const createAssetSchema = z.object({
   sharingVerificationStatus: z.enum(["SINGLE", "UNCONFIRMED", "CONFIRMED"]).optional(),
 });
 
-export async function GET() {
+export async function GET(req: Request) {
   const { ctx, error } = await requireAuth();
   if (error) return error;
 
   const scope = resolveAllowedScope(ctx, "asset.view");
-  if (isScopeEmpty(scope)) return NextResponse.json({ data: [] });
+  if (isScopeEmpty(scope)) return NextResponse.json({ data: [], meta: { total: 0, hasMore: false, nextCursor: null } });
+
+  const url = new URL(req.url);
+  const limitParam = Number(url.searchParams.get("limit") || "100");
+  const limit = Number.isFinite(limitParam) ? Math.min(200, Math.max(1, Math.trunc(limitParam))) : 100;
+  const cursor = url.searchParams.get("cursor") || undefined;
 
   const assets = await prisma.asset.findMany({
     where: {
@@ -43,15 +48,39 @@ export async function GET() {
             ],
           }),
     },
-    include: {
+    select: {
+      id: true,
+      assetTag: true,
+      serialNumber: true,
+      make: true,
+      model: true,
+      capacity: true,
+      locationInBuilding: true,
+      conditionCode: true,
+      sharingVerificationStatus: true,
+      isDemo: true,
       equipmentType: { select: { id: true, code: true, name: true } },
       homeWarehouse: { select: { id: true, code: true, displayName: true } },
-      servedByLinks: { include: { warehouse: { select: { id: true, code: true } } } },
+      servedByLinks: {
+        select: {
+          isHome: true,
+          warehouse: { select: { id: true, code: true } },
+        },
+      },
     },
-    orderBy: { assetTag: "asc" },
+    orderBy: [{ assetTag: "asc" }, { id: "asc" }],
+    take: limit + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
 
-  return NextResponse.json({ data: assets });
+  const hasMore = assets.length > limit;
+  const pageRows = hasMore ? assets.slice(0, limit) : assets;
+  const nextCursor = hasMore ? pageRows[pageRows.length - 1]?.id ?? null : null;
+
+  return NextResponse.json({
+    data: pageRows,
+    meta: { total: pageRows.length, hasMore, nextCursor },
+  });
 }
 
 export async function POST(req: Request) {

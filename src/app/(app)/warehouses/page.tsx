@@ -1,45 +1,28 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Search } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Lozenge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
+import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
-import { SectionMessage } from "@/components/ui/section-message";
 import { WarehouseServiceSummaryBadges } from "@/components/ui/service-status-badge";
-import { formatWarehouseStatus } from "@/lib/display-labels";
 import { TextField } from "@/components/ui/text-field";
-import Link from "next/link";
-import { Search } from "lucide-react";
-
-interface WarehouseRow {
-  id: string;
-  code: string;
-  displayName: string;
-  statusCode: string;
-  isDemo: boolean;
-  site: { code: string; name: string };
-  currentOccupant: string | null;
-  serviceSummary?: { setOkCount: number; dueCount: number; unsetCount: number };
-}
+import { useDebounce } from "@/hooks/use-debounce";
+import { useWarehousesQuery, type WarehouseRow } from "@/hooks/use-module-queries";
+import { formatWarehouseStatus } from "@/lib/display-labels";
 
 export default function WarehousesPage() {
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
 
-  const query = useQuery({
-    queryKey: ["warehouses"],
-    queryFn: async () => {
-      const res = await fetch("/api/v1/warehouses");
-      if (!res.ok) throw new Error("Failed to load warehouses.");
-      const json = (await res.json()) as { data: WarehouseRow[] };
-      return json.data;
-    },
-  });
+  const query = useWarehousesQuery();
 
   const filtered = useMemo(() => {
     const rows = query.data ?? [];
-    const term = search.trim().toLowerCase();
+    const term = debouncedSearch.trim().toLowerCase();
     if (!term) return rows;
     return rows.filter(
       (r) =>
@@ -47,7 +30,7 @@ export default function WarehousesPage() {
         r.displayName.toLowerCase().includes(term) ||
         (r.currentOccupant ?? "").toLowerCase().includes(term),
     );
-  }, [query.data, search]);
+  }, [query.data, debouncedSearch]);
 
   const columns = useMemo<ColumnDef<WarehouseRow, unknown>[]>(
     () => [
@@ -102,15 +85,20 @@ export default function WarehousesPage() {
       />
 
       {query.isError && (
-        <SectionMessage appearance="error" className="mb-ds-space-200">
-          {query.error instanceof Error ? query.error.message : "Could not load warehouses."}
-        </SectionMessage>
+        <div className="mb-ds-space-200">
+          <ErrorState
+            title="Could not load warehouses"
+            message={query.error instanceof Error ? query.error.message : "Failed to load warehouse register."}
+            onRetry={() => void query.refetch()}
+          />
+        </div>
       )}
 
       <DataTable
         columns={columns}
         data={filtered}
-        emptyTitle={query.isLoading ? "Loading warehouses..." : "No warehouses available"}
+        isLoading={query.isLoading}
+        emptyTitle="No warehouses available"
         emptyDescription="Phase 3 will import WH-01 to WH-08 from the OCLP workbook."
         toolbar={
           <TextField
