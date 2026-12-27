@@ -43,3 +43,17 @@
 .transition-width {
   transition-property: width;
 }
+
+@media print {
+  header,
+  aside,
+  nav {
+    display: none !important;
+  }
+  main {
+    grid-column: 1 / -1 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+}

@@ -52,14 +52,14 @@ export const APP_NAV_SECTIONS: NavSectionConfig[] = [
     items: [
       { id: "compliance", label: "Compliance", href: "/compliance", iconKey: "compliance", permission: "compliance.view" },
       { id: "imports", label: "Import / Export", href: "/imports", iconKey: "imports", permission: "import.run" },
-      { id: "reports", label: "Reports", href: "/reports", iconKey: "reports", permission: "report.view", phaseBadge: "P6" },
+      { id: "reports", label: "Reports", href: "/reports", iconKey: "reports", permission: "report.view" },
     ],
   },
   {
     title: "Administration",
     items: [
       { id: "users", label: "Users & Roles", href: "/admin/users", iconKey: "users", permission: "users.view" },
-      { id: "audit", label: "Audit Log", href: "/admin/audit", iconKey: "audit", permission: "audit.view", phaseBadge: "P6" },
+      { id: "audit", label: "Audit Log", href: "/admin/audit", iconKey: "audit", permission: "audit.view" },
       { id: "settings", label: "Settings", href: "/admin/settings", iconKey: "settings", permission: "settings.manage" },
       { id: "health", label: "System Health", href: "/admin/health", iconKey: "health", permission: "system.health" },
       { id: "backups", label: "Backup Status", href: "/admin/backups", iconKey: "backups", permission: "system.health", phaseBadge: "P7" },
