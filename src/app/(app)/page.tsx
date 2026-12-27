@@ -25,62 +25,87 @@ export default async function SiteDashboardPage() {
         },
     include: {
       occupancies: { where: { endDate: null }, take: 1, orderBy: { startDate: "desc" } },
+      equipmentLists: {
+        where: { status: "PUBLISHED", deletedAt: null },
+        take: 1,
+        include: { lines: true },
+      },
     },
     orderBy: { code: "asc" },
   });
 
-  const openFlagsCount = await prisma.dataQualityFlag.count({
-    where: { companyId: ctx.companyId, status: "OPEN" },
-  });
+  const [workOrderCount, doneSlots, totalSlots, openFlagsCount] = await Promise.all([
+    prisma.workOrder.count({ where: { companyId: ctx.companyId, deletedAt: null } }),
+    prisma.scheduleSlot.count({ where: { companyId: ctx.companyId, statusCode: "DONE" } }),
+    prisma.scheduleSlot.count({ where: { companyId: ctx.companyId } }),
+    prisma.dataQualityFlag.count({ where: { companyId: ctx.companyId, status: "OPEN" } }),
+  ]);
+
+  const listedTotal = warehouses.reduce(
+    (sum, w) =>
+      sum +
+      (w.equipmentLists[0]?.lines ?? []).reduce(
+        (s, l) => s + (l.presence === "PRESENT" && l.quantity ? l.quantity : 0),
+        0,
+      ),
+    0,
+  );
 
   return (
     <div className="space-y-ds-space-300">
       <PageHeader
         title="Site Dashboard"
-        description="Overview of accessible warehouses, AMC status, and compliance alerts."
+        description="Overview of accessible warehouses, equipment counts, AMC slots, and open data flags."
         breadcrumbs={[{ label: "Orange City Logistic Park" }, { label: "Dashboard" }]}
       />
 
-      <SectionMessage appearance="information" title="Phase 2 foundation active — Workbook import is scheduled in Phase 3">
-        Sign-in, RBAC scoping, 42-table PostgreSQL schema, and the Vesta-matched design system are live.
-        Real workbook records from <code>docs/source/AMC_Tracker_OCLP.xlsx</code> will load in Phase 3 with full
-        quarantine reporting (340 undated rows isolated, 25 dated rows reviewed).
-      </SectionMessage>
+      {warehouses.length === 0 ? (
+        <SectionMessage appearance="information" title="Ready for Phase 3 workbook import">
+          Go to <Link href="/imports" className="font-semibold text-ds-link underline">Import / Export</Link> to
+          preview and import <code>docs/source/AMC_Tracker_OCLP.xlsx</code> in one transaction.
+        </SectionMessage>
+      ) : (
+        openFlagsCount > 0 && (
+          <SectionMessage appearance="warning" title={`${openFlagsCount} open data quality flags require site confirmation`}>
+            Pump-house sharing conflicts (WH-03/04 notes vs. formula), WH-08 detectors with 0 FACP, and imported
+            &quot;Done&quot; slots without dated visit logs are flagged in{" "}
+            <Link href="/compare" className="font-semibold text-ds-link underline">Compare Matrix</Link>.
+          </SectionMessage>
+        )
+      )}
 
-      {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-ds-space-200">
         <KpiCard
           label="Accessible Warehouses"
           value={String(warehouses.length)}
           icon={<Warehouse className="h-4 w-4 text-ds-icon-brand" />}
-          hint="Scoped by your role assignment"
+          hint={`Listed equipment: ${listedTotal}`}
         />
         <KpiCard
-          label="Active Work Orders"
-          value="0"
+          label="Schedule Slots Done"
+          value={totalSlots > 0 ? `${doneSlots} / ${totalSlots}` : "0"}
+          icon={<Building2 className="h-4 w-4 text-ds-icon-success" />}
+          hint={totalSlots > 0 ? "Imported unverified (trailing-space fixed)" : "Generate in import/Phase 4"}
+        />
+        <KpiCard
+          label="Work Orders Logged"
+          value={String(workOrderCount)}
           icon={<ClipboardCheck className="h-4 w-4 text-ds-icon-information" />}
-          hint="Populated in Phase 3 & 4"
+          hint="Dated records only (340 undated quarantined)"
         />
         <KpiCard
           label="Open Data Flags"
           value={String(openFlagsCount)}
           icon={<ShieldAlert className="h-4 w-4 text-ds-icon-warning" />}
-          hint="Unconfirmed notes & missing data"
-        />
-        <KpiCard
-          label="Jan / Jul Cert Rule"
-          value="Unconfirmed"
-          icon={<Building2 className="h-4 w-4 text-ds-icon-subtle" />}
-          hint="Configurable in Compliance (OQ-12)"
+          hint="Pump sharing, FACP & missing data"
         />
       </div>
 
-      {/* Warehouse Cards Grid */}
       <section className="space-y-ds-space-150">
         <div className="flex items-center justify-between">
           <h2 className="text-ds-font-heading-small text-ds-text">Warehouses</h2>
-          <Link href="/warehouses" className="text-[13px] font-medium text-ds-link hover:underline">
-            View table →
+          <Link href="/compare" className="text-[13px] font-medium text-ds-link hover:underline">
+            Compare Matrix →
           </Link>
         </div>
 
@@ -88,28 +113,35 @@ export default async function SiteDashboardPage() {
           <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface shadow-[var(--token--ds-shadow-raised)]">
             <ZeroState
               title="No warehouses imported yet"
-              description="Phase 3 will import WH-01 through WH-08 from docs/source/AMC_Tracker_OCLP.xlsx. To test multi-warehouse RBAC immediately, run the separate demo seed."
+              description="Open Import / Export to load WH-01 through WH-08 from the OCLP workbook."
             />
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-ds-space-200">
-            {warehouses.map((w) => (
-              <div
-                key={w.id}
-                className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] hover:bg-ds-surface-hovered transition-colors duration-small"
-              >
-                <div className="flex items-center justify-between gap-2 mb-ds-space-100">
-                  <span className="text-[13px] font-bold text-ds-text font-mono">{w.code}</span>
-                  <Lozenge appearance={w.isDemo ? "moved" : "success"}>
-                    {w.isDemo ? "DEMO" : w.statusCode}
-                  </Lozenge>
-                </div>
-                <p className="text-[14px] font-semibold text-ds-text truncate">{w.displayName}</p>
-                <p className="mt-ds-space-050 text-[12px] text-ds-text-subtle truncate">
-                  Occupant: {w.occupancies[0]?.occupantName ?? "—"}
-                </p>
-              </div>
-            ))}
+            {warehouses.map((w) => {
+              const count = (w.equipmentLists[0]?.lines ?? []).reduce(
+                (s, l) => s + (l.presence === "PRESENT" && l.quantity ? l.quantity : 0),
+                0,
+              );
+              return (
+                <Link
+                  key={w.id}
+                  href={`/warehouses/${w.id}`}
+                  className="block rounded-ds-border-radius-200 border border-ds-border bg-ds-surface p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] hover:bg-ds-surface-hovered transition-colors duration-small"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-ds-space-100">
+                    <span className="text-[13px] font-bold text-ds-text font-mono">{w.code}</span>
+                    <Lozenge appearance={w.isDemo ? "moved" : "success"}>
+                      {w.isDemo ? "DEMO" : `${count} items`}
+                    </Lozenge>
+                  </div>
+                  <p className="text-[14px] font-semibold text-ds-text truncate">{w.displayName}</p>
+                  <p className="mt-ds-space-050 text-[12px] text-ds-text-subtle truncate">
+                    Occupant: {w.occupancies[0]?.occupantName ?? "—"}
+                  </p>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

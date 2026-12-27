@@ -33,12 +33,13 @@ export const APP_NAV_SECTIONS: NavSectionConfig[] = [
     items: [
       { id: "dashboard", label: "Site Dashboard", href: "/", iconKey: "dashboard" },
       { id: "warehouses", label: "Warehouses", href: "/warehouses", iconKey: "warehouses", permission: "org.view" },
+      { id: "compare", label: "Compare Matrix", href: "/compare", iconKey: "reports", permission: "equipment_list.view" },
     ],
   },
   {
     title: "Registers & AMC",
     items: [
-      { id: "catalog", label: "Equipment Catalog", href: "/catalog", iconKey: "catalog", permission: "catalog.view", phaseBadge: "P3" },
+      { id: "catalog", label: "Equipment Catalog", href: "/catalog", iconKey: "catalog", permission: "catalog.view" },
       { id: "assets", label: "Assets", href: "/assets", iconKey: "assets", permission: "asset.view", phaseBadge: "P4" },
       { id: "schedule", label: "AMC Schedule", href: "/schedule", iconKey: "schedule", permission: "schedule.view", phaseBadge: "P4" },
       { id: "visits", label: "Visits", href: "/visits", iconKey: "visits", permission: "visit.view", phaseBadge: "P4" },
@@ -50,7 +51,7 @@ export const APP_NAV_SECTIONS: NavSectionConfig[] = [
     title: "Compliance & Data",
     items: [
       { id: "compliance", label: "Compliance", href: "/compliance", iconKey: "compliance", permission: "compliance.view", phaseBadge: "P5" },
-      { id: "imports", label: "Import / Export", href: "/imports", iconKey: "imports", permission: "import.run", phaseBadge: "P3" },
+      { id: "imports", label: "Import / Export", href: "/imports", iconKey: "imports", permission: "import.run" },
       { id: "reports", label: "Reports", href: "/reports", iconKey: "reports", permission: "report.view", phaseBadge: "P6" },
     ],
   },

@@ -8,6 +8,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { TextField } from "@/components/ui/text-field";
+import Link from "next/link";
 import { Search } from "lucide-react";
 
 interface WarehouseRow {
@@ -50,7 +51,11 @@ export default function WarehousesPage() {
       {
         accessorKey: "code",
         header: "WH Code",
-        cell: ({ getValue }) => <span className="font-mono font-semibold text-ds-text">{String(getValue())}</span>,
+        cell: ({ row }) => (
+          <Link href={`/warehouses/${row.original.id}`} className="font-mono font-semibold text-ds-link hover:underline">
+            {row.original.code}
+          </Link>
+        ),
       },
       { accessorKey: "displayName", header: "Warehouse Name" },
       {
