@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, isUuid, requireAuth } from "@/lib/api";
+import { hasPermission } from "@/lib/authz";
 
-const idSchema = z.string().uuid();
 const patchSchema = z.object({
   statusCode: z.enum(["OPEN", "AWAITING_APPROVAL", "REPAIRED_PENDING_APPROVAL", "IN_PROGRESS", "DONE", "VERIFIED"]).optional(),
   billingTypeCode: z.enum(["COVERED_AMC", "EXTRA_CHARGEABLE"]).optional(),
@@ -13,13 +13,11 @@ const patchSchema = z.object({
 });
 
 export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Work order not found.", 404);
 
   const wo = await prisma.workOrder.findFirst({
     where: { id, companyId: ctx.companyId, deletedAt: null },
@@ -47,7 +45,7 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
       warehouseId: wo.warehouseId,
     })
   ) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Work order not found.", 404);
   }
 
   const canViewPrices = hasPermission(ctx, "prices.view", { companyId: ctx.companyId });
@@ -73,13 +71,11 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
 }
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Work order not found.", 404);
 
   const wo = await prisma.workOrder.findFirst({
     where: { id, companyId: ctx.companyId, deletedAt: null },
@@ -93,19 +89,14 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       warehouseId: wo.warehouseId,
     })
   ) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Work order not found.", 404);
   }
 
   const parsed = patchSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 422 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 422);
 
   if (parsed.data.billingTypeCode && parsed.data.billingTypeCode !== wo.billingTypeCode && !parsed.data.billingOverrideReason) {
-    return NextResponse.json(
-      { error: { code: "REASON_REQUIRED", message: "A reason is required when overriding billing type." } },
-      { status: 422 },
-    );
+    return apiError("REASON_REQUIRED", "A reason is required when overriding billing type.", 422);
   }
 
   const updated = await prisma.workOrder.update({

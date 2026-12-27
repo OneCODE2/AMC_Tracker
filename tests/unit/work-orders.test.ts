@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWorkOrderSchema, validateWorkOrderApproval } from "@/modules/work-orders/service";
+import { computeLineTotal, createWorkOrderSchema, validateWorkOrderApproval } from "@/modules/work-orders/service";
 
 describe("Work order creation & approval rules (AT-8)", () => {
   it("allows logging a fault without a price", () => {
@@ -73,5 +73,11 @@ describe("Work order creation & approval rules (AT-8)", () => {
       requireApprovalForChargeable: false,
     });
     expect(res).toEqual({ ok: true });
+  });
+
+  it("computes rounded line totals only when both quantity and unit price are present", () => {
+    expect(computeLineTotal(2, 1500.345)).toBe(3000.69);
+    expect(computeLineTotal(null, 1500)).toBeNull();
+    expect(computeLineTotal(2, null)).toBeNull();
   });
 });

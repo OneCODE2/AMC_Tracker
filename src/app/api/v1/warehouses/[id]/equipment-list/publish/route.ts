@@ -1,30 +1,25 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
-
-const idSchema = z.string().uuid();
+import { apiError, isUuid, requireAuth } from "@/lib/api";
+import { hasPermission } from "@/lib/authz";
 
 export async function POST(_req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Warehouse not found.", 404);
 
   const warehouse = await prisma.warehouse.findFirst({ where: { id, deletedAt: null } });
-  if (!warehouse) return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
-
   if (
+    !warehouse ||
     !hasPermission(ctx, "equipment_list.publish", {
       companyId: warehouse.companyId,
       siteId: warehouse.siteId,
       warehouseId: warehouse.id,
     })
   ) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Warehouse not found.", 404);
   }
 
   const published = await prisma.$transaction(async (tx) => {
@@ -60,9 +55,7 @@ export async function POST(_req: Request, context: { params: Promise<{ id: strin
     return updated;
   });
 
-  if (!published) {
-    return NextResponse.json({ error: { code: "NO_DRAFT", message: "No draft version to publish." } }, { status: 400 });
-  }
+  if (!published) return apiError("NO_DRAFT", "No draft version to publish.", 400);
 
   return NextResponse.json({ data: published });
 }

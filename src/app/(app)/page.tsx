@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Lozenge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
+import { WarehouseServiceSummaryBadges } from "@/components/ui/service-status-badge";
 import { ZeroState } from "@/components/ui/zero-state";
-import { getAuthContextFromCookie, resolveAllowedScope } from "@/lib/authz";
+import { getAuthContextFromCookie, resolveAllowedScope, warehouseScopeWhere } from "@/lib/authz";
 import { prisma } from "@/lib/db";
+import { loadServiceStatusLookup, summarizeFrequencyLines } from "@/modules/equipment-lists/service-status";
 
 export default async function SiteDashboardPage() {
   const ctx = await getAuthContextFromCookie();
@@ -13,16 +15,11 @@ export default async function SiteDashboardPage() {
 
   const scope = resolveAllowedScope(ctx, "org.view");
   const warehouses = await prisma.warehouse.findMany({
-    where: scope.allInCompany
-      ? { companyId: ctx.companyId, deletedAt: null }
-      : {
-          companyId: ctx.companyId,
-          deletedAt: null,
-          OR: [
-            ...(scope.siteIds.length > 0 ? [{ siteId: { in: scope.siteIds } }] : []),
-            ...(scope.warehouseIds.length > 0 ? [{ id: { in: scope.warehouseIds } }] : []),
-          ],
-        },
+    where: {
+      companyId: ctx.companyId,
+      deletedAt: null,
+      ...warehouseScopeWhere(scope),
+    },
     include: {
       occupancies: { where: { endDate: null }, take: 1, orderBy: { startDate: "desc" } },
       equipmentLists: {
@@ -34,12 +31,28 @@ export default async function SiteDashboardPage() {
     orderBy: { code: "asc" },
   });
 
-  const [workOrderCount, doneSlots, totalSlots, openFlagsCount] = await Promise.all([
+  const [workOrderCount, doneSlots, totalSlots, openFlagsCount, statusLookup] = await Promise.all([
     prisma.workOrder.count({ where: { companyId: ctx.companyId, deletedAt: null } }),
     prisma.scheduleSlot.count({ where: { companyId: ctx.companyId, statusCode: "DONE" } }),
     prisma.scheduleSlot.count({ where: { companyId: ctx.companyId } }),
     prisma.dataQualityFlag.count({ where: { companyId: ctx.companyId, status: "OPEN" } }),
+    loadServiceStatusLookup(
+      prisma,
+      ctx.companyId,
+      warehouses.map((w) => w.id),
+    ),
   ]);
+
+  const now = new Date();
+  const warehouseSummaries = new Map(
+    warehouses.map((w) => [w.id, summarizeFrequencyLines(statusLookup, w.id, w.equipmentLists[0]?.lines ?? [], now)]),
+  );
+  let totalOk = 0;
+  let totalDue = 0;
+  for (const s of warehouseSummaries.values()) {
+    totalOk += s.setOkCount;
+    totalDue += s.dueCount;
+  }
 
   const listedTotal = warehouses.reduce(
     (sum, w) =>
@@ -74,7 +87,7 @@ export default async function SiteDashboardPage() {
         )
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-ds-space-200">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-ds-space-200">
         <KpiCard
           label="Accessible Warehouses"
           value={String(warehouses.length)}
@@ -86,6 +99,13 @@ export default async function SiteDashboardPage() {
           value={totalSlots > 0 ? `${doneSlots} / ${totalSlots}` : "0"}
           icon={<Building2 className="h-4 w-4 text-ds-icon-success" />}
           hint={totalSlots > 0 ? "Imported unverified (trailing-space fixed)" : "Generate in import/Phase 4"}
+        />
+        <KpiCard
+          label="Service Frequency"
+          value={`${totalOk} OK / ${totalDue} Due`}
+          icon={<ClipboardCheck className={`h-4 w-4 ${totalDue > 0 ? "text-ds-icon-danger" : "text-ds-icon-success"}`} />}
+          hint="Green = set & OK, Red = due"
+          tone={totalDue > 0 ? "danger" : totalOk > 0 ? "success" : undefined}
         />
         <KpiCard
           label="Work Orders Logged"
@@ -123,15 +143,22 @@ export default async function SiteDashboardPage() {
                 (s, l) => s + (l.presence === "PRESENT" && l.quantity ? l.quantity : 0),
                 0,
               );
+              const summary = warehouseSummaries.get(w.id) ?? { setOkCount: 0, dueCount: 0, unsetCount: 0 };
               return (
                 <Link
                   key={w.id}
                   href={`/warehouses/${w.id}`}
-                  className="block rounded-ds-border-radius-200 border border-ds-border bg-ds-surface p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] hover:bg-ds-surface-hovered transition-colors duration-small"
+                  className={`block rounded-ds-border-radius-200 border p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] hover:opacity-95 transition-colors duration-small ${
+                    summary.dueCount > 0
+                      ? "border-ds-border-danger bg-ds-background-danger"
+                      : summary.setOkCount > 0
+                        ? "border-ds-border-success bg-ds-background-success"
+                        : "border-ds-border bg-ds-surface hover:bg-ds-surface-hovered"
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-ds-space-100">
                     <span className="text-[13px] font-bold text-ds-text font-mono">{w.code}</span>
-                    <Lozenge appearance={w.isDemo ? "moved" : "success"}>
+                    <Lozenge appearance={w.isDemo ? "moved" : "default"}>
                       {w.isDemo ? "DEMO" : `${count} items`}
                     </Lozenge>
                   </div>
@@ -139,6 +166,9 @@ export default async function SiteDashboardPage() {
                   <p className="mt-ds-space-050 text-[12px] text-ds-text-subtle truncate">
                     Occupant: {w.occupancies[0]?.occupantName ?? "—"}
                   </p>
+                  <div className="mt-ds-space-100">
+                    <WarehouseServiceSummaryBadges setOkCount={summary.setOkCount} dueCount={summary.dueCount} />
+                  </div>
                 </Link>
               );
             })}
@@ -154,14 +184,22 @@ function KpiCard({
   value,
   hint,
   icon,
+  tone,
 }: {
   label: string;
   value: string;
   hint: string;
   icon: React.ReactNode;
+  tone?: "success" | "danger";
 }) {
+  const surface =
+    tone === "success"
+      ? "border-ds-border-success bg-ds-background-success"
+      : tone === "danger"
+        ? "border-ds-border-danger bg-ds-background-danger"
+        : "border-ds-border bg-ds-surface";
   return (
-    <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface p-ds-space-200 shadow-[var(--token--ds-shadow-raised)]">
+    <div className={`rounded-ds-border-radius-200 border p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] ${surface}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[12px] font-semibold text-ds-text-subtle">{label}</span>
         {icon}

@@ -48,6 +48,12 @@ export function hasPermission(
   });
 }
 
+export interface AllowedScope {
+  allInCompany: boolean;
+  siteIds: string[];
+  warehouseIds: string[];
+}
+
 /**
  * Pure helper: derive allowed warehouse scope for a permission.
  * - `allInCompany: true` means caller holds a company-wide assignment (no site/warehouse restriction) for that permission.
@@ -56,7 +62,7 @@ export function hasPermission(
 export function resolveAllowedScope(
   ctx: Pick<AuthContext, "assignments" | "companyId">,
   permissionCode: string,
-): { allInCompany: boolean; siteIds: string[]; warehouseIds: string[] } {
+): AllowedScope {
   let allInCompany = false;
   const siteIds = new Set<string>();
   const warehouseIds = new Set<string>();
@@ -77,6 +83,78 @@ export function resolveAllowedScope(
     allInCompany,
     siteIds: Array.from(siteIds),
     warehouseIds: Array.from(warehouseIds),
+  };
+}
+
+export function isScopeEmpty(scope: AllowedScope): boolean {
+  return !scope.allInCompany && scope.siteIds.length === 0 && scope.warehouseIds.length === 0;
+}
+
+/**
+ * Build a Prisma `where` fragment for `Warehouse` queries.
+ * Returns `{ id: { in: [] } }` on empty scope instead of `{ OR: [] }`, which would leak all rows.
+ */
+export function warehouseScopeWhere(scope: AllowedScope) {
+  if (scope.allInCompany) return {};
+  if (isScopeEmpty(scope)) return { id: { in: [] as string[] } };
+  return {
+    OR: [
+      ...(scope.siteIds.length > 0 ? [{ siteId: { in: scope.siteIds } }] : []),
+      ...(scope.warehouseIds.length > 0 ? [{ id: { in: scope.warehouseIds } }] : []),
+    ],
+  };
+}
+
+type NonNullWarehouseScopeWhere =
+  | { OR?: undefined; warehouseId?: undefined }
+  | { OR?: undefined; warehouseId: { in: string[] } }
+  | {
+      OR: Array<{ warehouse: { siteId: { in: string[] } } } | { warehouseId: { in: string[] } }>;
+      warehouseId?: undefined;
+    };
+
+type NullableWarehouseScopeWhere =
+  | { OR?: undefined; warehouseId?: undefined }
+  | { OR?: undefined; warehouseId: { in: string[] } }
+  | {
+      OR: Array<
+        { warehouseId: null } | { warehouse: { siteId: { in: string[] } } } | { warehouseId: { in: string[] } }
+      >;
+      warehouseId?: undefined;
+    };
+
+/**
+ * Build a Prisma `where` fragment for models related to `Warehouse` via `warehouseId` / `warehouse.siteId`.
+ * Returns `{ warehouseId: { in: [] } }` on empty scope so callers with no grants never see unscoped rows.
+ */
+export function relatedWarehouseScopeWhere(
+  scope: AllowedScope,
+  options: { includeNullWarehouse: true },
+): NullableWarehouseScopeWhere;
+export function relatedWarehouseScopeWhere(
+  scope: AllowedScope,
+  options?: { includeNullWarehouse?: false },
+): NonNullWarehouseScopeWhere;
+export function relatedWarehouseScopeWhere(
+  scope: AllowedScope,
+  options?: { includeNullWarehouse?: boolean },
+): NonNullWarehouseScopeWhere | NullableWarehouseScopeWhere {
+  if (scope.allInCompany) return {};
+  if (isScopeEmpty(scope)) return { warehouseId: { in: [] } };
+  if (options?.includeNullWarehouse) {
+    return {
+      OR: [
+        { warehouseId: null },
+        ...(scope.siteIds.length > 0 ? [{ warehouse: { siteId: { in: scope.siteIds } } }] : []),
+        ...(scope.warehouseIds.length > 0 ? [{ warehouseId: { in: scope.warehouseIds } }] : []),
+      ],
+    };
+  }
+  return {
+    OR: [
+      ...(scope.siteIds.length > 0 ? [{ warehouse: { siteId: { in: scope.siteIds } } }] : []),
+      ...(scope.warehouseIds.length > 0 ? [{ warehouseId: { in: scope.warehouseIds } }] : []),
+    ],
   };
 }
 

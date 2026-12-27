@@ -1,35 +1,27 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { requireAuth } from "@/lib/api";
+import { hasPermission, resolveAllowedScope, warehouseScopeWhere } from "@/lib/authz";
+import { loadServiceStatusLookup, summarizeFrequencyLines } from "@/modules/equipment-lists/service-status";
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "report.view", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission report.view required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("report.view");
+  if (error) return error;
 
   const scope = resolveAllowedScope(ctx, "report.view");
   const canViewPrices = hasPermission(ctx, "prices.view", { companyId: ctx.companyId });
-  const whWhere = scope.allInCompany
-    ? { companyId: ctx.companyId, deletedAt: null }
-    : {
-        companyId: ctx.companyId,
-        deletedAt: null,
-        OR: [
-          ...(scope.siteIds.length > 0 ? [{ siteId: { in: scope.siteIds } }] : []),
-          ...(scope.warehouseIds.length > 0 ? [{ id: { in: scope.warehouseIds } }] : []),
-        ],
-      };
-
   const warehouses = await prisma.warehouse.findMany({
-    where: whWhere,
+    where: {
+      companyId: ctx.companyId,
+      deletedAt: null,
+      ...warehouseScopeWhere(scope),
+    },
     select: { id: true, code: true, displayName: true },
     orderBy: { code: "asc" },
   });
   const allowedIds = warehouses.map((w) => w.id);
 
-  const [slots, workOrders, compliance] = await Promise.all([
+  const [slots, workOrders, compliance, lists, statusLookup] = await Promise.all([
     prisma.scheduleSlot.findMany({
       where: { companyId: ctx.companyId, warehouseId: { in: allowedIds } },
       select: { monthNo: true, slotMonth: true, statusCode: true, importedUnverified: true },
@@ -46,7 +38,21 @@ export async function GET() {
       },
       select: { statusCode: true, filedOn: true, dueDate: true },
     }),
+    prisma.equipmentListVersion.findMany({
+      where: { companyId: ctx.companyId, warehouseId: { in: allowedIds }, status: "PUBLISHED", deletedAt: null },
+      select: { warehouseId: true, lines: { select: { equipmentTypeId: true, presence: true } } },
+    }),
+    loadServiceStatusLookup(prisma, ctx.companyId, allowedIds),
   ]);
+
+  const now = new Date();
+  let frequencySetOk = 0;
+  let frequencyDue = 0;
+  for (const list of lists) {
+    const s = summarizeFrequencyLines(statusLookup, list.warehouseId, list.lines, now);
+    frequencySetOk += s.setOkCount;
+    frequencyDue += s.dueCount;
+  }
 
   const totalSlots = slots.length;
   const doneSlots = slots.filter((s) => s.statusCode === "DONE").length;
@@ -102,6 +108,8 @@ export async function GET() {
         approvedSpendInr: approvedSpend,
         complianceTotal: compliance.length,
         complianceFiled: compliance.filter((c) => c.filedOn !== null).length,
+        frequencySetOk,
+        frequencyDue,
       },
       monthly: Array.from(monthlyMap.values()).sort((a, b) => a.month.localeCompare(b.month)),
       canViewPrices,

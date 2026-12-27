@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
+import { hasPermission, relatedWarehouseScopeWhere, resolveAllowedScope } from "@/lib/authz";
 
 const createVisitSchema = z.object({
   warehouseId: z.string().uuid(),
@@ -13,8 +14,8 @@ const createVisitSchema = z.object({
 });
 
 export async function GET(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const url = new URL(req.url);
   const warehouseIdFilter = url.searchParams.get("warehouseId");
@@ -25,14 +26,7 @@ export async function GET(req: Request) {
       companyId: ctx.companyId,
       deletedAt: null,
       ...(warehouseIdFilter ? { warehouseId: warehouseIdFilter } : {}),
-      ...(scope.allInCompany
-        ? {}
-        : {
-            OR: [
-              ...(scope.siteIds.length > 0 ? [{ warehouse: { siteId: { in: scope.siteIds } } }] : []),
-              ...(scope.warehouseIds.length > 0 ? [{ warehouseId: { in: scope.warehouseIds } }] : []),
-            ],
-          }),
+      ...relatedWarehouseScopeWhere(scope),
     },
     include: {
       warehouse: { select: { id: true, code: true, displayName: true } },
@@ -47,22 +41,19 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const parsed = createVisitSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: { code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message ?? "Invalid visit payload." } },
-      { status: 422 },
-    );
+    return apiError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid visit payload.", 422);
   }
 
   const wh = await prisma.warehouse.findFirst({
     where: { id: parsed.data.warehouseId, companyId: ctx.companyId, deletedAt: null },
   });
   if (!wh || !hasPermission(ctx, "visit.record", { companyId: ctx.companyId, siteId: wh.siteId, warehouseId: wh.id })) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Warehouse not found.", 404);
   }
 
   const visit = await prisma.visit.create({

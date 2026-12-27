@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
-import { createWorkOrderSchema } from "@/modules/work-orders/service";
+import { apiError, requireAuth } from "@/lib/api";
+import { hasPermission, relatedWarehouseScopeWhere, resolveAllowedScope } from "@/lib/authz";
+import { computeLineTotal, createWorkOrderSchema } from "@/modules/work-orders/service";
 
 export async function GET(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const url = new URL(req.url);
   const statusFilter = url.searchParams.get("status");
@@ -27,14 +28,7 @@ export async function GET(req: Request) {
             statusCode: { in: ["AWAITING_APPROVAL", "REPAIRED_PENDING_APPROVAL"] },
           }
         : {}),
-      ...(scope.allInCompany
-        ? {}
-        : {
-            OR: [
-              ...(scope.siteIds.length > 0 ? [{ warehouse: { siteId: { in: scope.siteIds } } }] : []),
-              ...(scope.warehouseIds.length > 0 ? [{ warehouseId: { in: scope.warehouseIds } }] : []),
-            ],
-          }),
+      ...relatedWarehouseScopeWhere(scope),
     },
     include: {
       warehouse: { select: { id: true, code: true, displayName: true } },
@@ -63,22 +57,19 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const parsed = createWorkOrderSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: { code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message ?? "Invalid work order." } },
-      { status: 422 },
-    );
+    return apiError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid work order.", 422);
   }
 
   const wh = await prisma.warehouse.findFirst({
     where: { id: parsed.data.warehouseId, companyId: ctx.companyId, deletedAt: null },
   });
   if (!wh || !hasPermission(ctx, "work_order.create", { companyId: ctx.companyId, siteId: wh.siteId, warehouseId: wh.id })) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Warehouse not found.", 404);
   }
 
   const settings = await prisma.companySettings.findUnique({ where: { companyId: ctx.companyId } });
@@ -119,7 +110,7 @@ export async function POST(req: Request) {
     if (parsed.data.initialLine) {
       const qty = parsed.data.initialLine.quantity ?? null;
       const price = parsed.data.initialLine.unitPrice ?? null;
-      const total = qty !== null && price !== null ? Number((qty * price).toFixed(2)) : null;
+      const total = computeLineTotal(qty, price);
       await tx.workOrderLine.create({
         data: {
           workOrderId: wo.id,

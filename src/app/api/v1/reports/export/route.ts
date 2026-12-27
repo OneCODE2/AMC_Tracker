@@ -1,7 +1,8 @@
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
+import { hasPermission, resolveAllowedScope, warehouseScopeWhere } from "@/lib/authz";
 import { sanitizeExcelText } from "@/lib/excel/sanitize";
 
 /**
@@ -11,27 +12,20 @@ import { sanitizeExcelText } from "@/lib/excel/sanitize";
  * - Includes explicit "Exports are NOT backups" banner.
  */
 export async function GET(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "report.export", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission report.export required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("report.export");
+  if (error) return error;
 
   const url = new URL(req.url);
   const type = url.searchParams.get("type") ?? "equipment";
   const scope = resolveAllowedScope(ctx, "report.export");
-  const whWhere = scope.allInCompany
-    ? { companyId: ctx.companyId, deletedAt: null }
-    : {
-        companyId: ctx.companyId,
-        deletedAt: null,
-        OR: [
-          ...(scope.siteIds.length > 0 ? [{ siteId: { in: scope.siteIds } }] : []),
-          ...(scope.warehouseIds.length > 0 ? [{ id: { in: scope.warehouseIds } }] : []),
-        ],
-      };
-
-  const warehouses = await prisma.warehouse.findMany({ where: whWhere, orderBy: { code: "asc" } });
+  const warehouses = await prisma.warehouse.findMany({
+    where: {
+      companyId: ctx.companyId,
+      deletedAt: null,
+      ...warehouseScopeWhere(scope),
+    },
+    orderBy: { code: "asc" },
+  });
   const allowedIds = warehouses.map((w) => w.id);
 
   const wb = new ExcelJS.Workbook();
@@ -121,7 +115,7 @@ export async function GET(req: Request) {
     }
   } else if (type === "audit") {
     if (!hasPermission(ctx, "audit.view", { companyId: ctx.companyId })) {
-      return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission audit.view required." } }, { status: 403 });
+      return apiError("FORBIDDEN", "Permission audit.view required.", 403);
     }
     const ws = wb.addWorksheet("AuditLog");
     ws.addRow(["Timestamp", "Actor", "Warehouse", "Action", "Entity Type", "Entity ID", "New Value"]);

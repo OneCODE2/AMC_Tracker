@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, isUuid, requireAuth } from "@/lib/api";
 
-const idSchema = z.string().uuid();
 const patchSchema = z.object({
   filedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   statusCode: z.enum(["DUE", "FILED", "OVERDUE"]).optional(),
@@ -12,28 +11,19 @@ const patchSchema = z.object({
 });
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "compliance.manage", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission compliance.manage required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("compliance.manage");
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Compliance item not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Compliance item not found.", 404);
 
   const existing = await prisma.complianceItem.findFirst({
     where: { id, companyId: ctx.companyId, deletedAt: null },
   });
-  if (!existing) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Compliance item not found." } }, { status: 404 });
-  }
+  if (!existing) return apiError("NOT_FOUND", "Compliance item not found.", 404);
 
   const parsed = patchSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 422 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 422);
 
   const updated = await prisma.complianceItem.update({
     where: { id: existing.id },

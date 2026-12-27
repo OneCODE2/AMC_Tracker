@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { requireAuth } from "@/lib/api";
+import { relatedWarehouseScopeWhere, resolveAllowedScope } from "@/lib/authz";
 
 export async function GET(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "audit.view", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission audit.view required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("audit.view");
+  if (error) return error;
 
   const url = new URL(req.url);
   const entityType = url.searchParams.get("entityType") || undefined;
@@ -16,20 +14,11 @@ export async function GET(req: Request) {
   const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get("pageSize") || "50")));
 
   const scope = resolveAllowedScope(ctx, "audit.view");
-  const allowedWhIds = scope.warehouseIds;
   const where = {
     companyId: ctx.companyId,
     ...(entityType ? { entityType } : {}),
     ...(action ? { action: { contains: action, mode: "insensitive" as const } } : {}),
-    ...(scope.allInCompany
-      ? {}
-      : {
-          OR: [
-            { warehouseId: null },
-            ...(scope.siteIds.length > 0 ? [{ warehouse: { siteId: { in: scope.siteIds } } }] : []),
-            ...(allowedWhIds.length > 0 ? [{ warehouseId: { in: allowedWhIds } }] : []),
-          ],
-        }),
+    ...relatedWarehouseScopeWhere(scope, { includeNullWarehouse: true }),
   };
 
   const [total, logs] = await Promise.all([

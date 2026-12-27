@@ -7,6 +7,7 @@ import { Lozenge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
+import { WarehouseServiceSummaryBadges } from "@/components/ui/service-status-badge";
 import { TextField } from "@/components/ui/text-field";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -19,6 +20,7 @@ interface WarehouseRow {
   isDemo: boolean;
   site: { code: string; name: string };
   currentOccupant: string | null;
+  serviceSummary?: { setOkCount: number; dueCount: number; unsetCount: number };
 }
 
 export default function WarehousesPage() {
@@ -72,9 +74,15 @@ export default function WarehousesPage() {
         accessorKey: "statusCode",
         header: "Status",
         cell: ({ row }) => (
-          <div className="flex items-center gap-ds-space-050">
+          <div className="flex flex-wrap items-center gap-ds-space-050">
             <Lozenge appearance="success">{row.original.statusCode}</Lozenge>
             {row.original.isDemo && <Lozenge appearance="moved">DEMO</Lozenge>}
+            {row.original.serviceSummary && (
+              <WarehouseServiceSummaryBadges
+                setOkCount={row.original.serviceSummary.setOkCount}
+                dueCount={row.original.serviceSummary.dueCount}
+              />
+            )}
           </div>
         ),
       },

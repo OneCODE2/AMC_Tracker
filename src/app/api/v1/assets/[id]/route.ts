@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, isUuid, requireAuth } from "@/lib/api";
+import { hasPermission } from "@/lib/authz";
 
-const idSchema = z.string().uuid();
 const patchAssetSchema = z.object({
   sharingVerificationStatus: z.enum(["SINGLE", "UNCONFIRMED", "CONFIRMED"]).optional(),
   servedWarehouseIds: z.array(z.string().uuid()).min(1).optional(),
@@ -13,35 +13,30 @@ const patchAssetSchema = z.object({
 });
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Asset not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Asset not found.", 404);
 
   const asset = await prisma.asset.findFirst({
     where: { id, companyId: ctx.companyId, deletedAt: null },
     include: { homeWarehouse: true },
   });
-  if (!asset) return NextResponse.json({ error: { code: "NOT_FOUND", message: "Asset not found." } }, { status: 404 });
-
   // Editing requires rights on its HOME warehouse
   if (
+    !asset ||
     !hasPermission(ctx, "asset.manage", {
       companyId: asset.companyId,
       siteId: asset.homeWarehouse.siteId,
       warehouseId: asset.homeWarehouseId,
     })
   ) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Asset not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Asset not found.", 404);
   }
 
   const parsed = patchAssetSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 400 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 400);
 
   const updated = await prisma.$transaction(async (tx) => {
     const next = await tx.asset.update({

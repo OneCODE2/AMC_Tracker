@@ -1,23 +1,19 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, resolveAllowedScope } from "@/lib/authz";
+import { requireAuth } from "@/lib/api";
+import { resolveAllowedScope, warehouseScopeWhere } from "@/lib/authz";
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const scope = resolveAllowedScope(ctx, "schedule.view");
   const warehouses = await prisma.warehouse.findMany({
-    where: scope.allInCompany
-      ? { companyId: ctx.companyId, deletedAt: null }
-      : {
-          companyId: ctx.companyId,
-          deletedAt: null,
-          OR: [
-            ...(scope.siteIds.length > 0 ? [{ siteId: { in: scope.siteIds } }] : []),
-            ...(scope.warehouseIds.length > 0 ? [{ id: { in: scope.warehouseIds } }] : []),
-          ],
-        },
+    where: {
+      companyId: ctx.companyId,
+      deletedAt: null,
+      ...warehouseScopeWhere(scope),
+    },
     include: {
       occupancies: { where: { endDate: null }, take: 1, orderBy: { startDate: "desc" } },
       scheduleSlots: {

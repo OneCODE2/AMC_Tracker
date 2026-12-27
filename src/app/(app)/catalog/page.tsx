@@ -130,10 +130,7 @@ export default function CatalogPage() {
         accessorKey: "name",
         header: "Equipment Type",
         cell: ({ row }) => (
-          <div>
-            <p className="font-medium text-ds-text">{row.original.name}</p>
-            <p className="text-[11px] font-mono text-ds-text-subtlest">{row.original.code}</p>
-          </div>
+          <p className="font-medium text-ds-text">{row.original.name}</p>
         ),
       },
       { accessorFn: (r) => r.category.name, id: "category", header: "Category" },
@@ -204,10 +201,9 @@ export default function CatalogPage() {
         {(catsQuery.data ?? []).map((c) => (
           <div
             key={c.id}
-            className="inline-flex items-center gap-ds-space-075 rounded-ds-border-radius-200 border border-ds-border bg-ds-surface px-ds-space-150 py-ds-space-075 text-[13px] shadow-[var(--token--ds-shadow-raised)]"
+            className="inline-flex items-center rounded-ds-border-radius-200 border border-ds-border bg-ds-surface px-ds-space-150 py-ds-space-075 text-[13px] shadow-[var(--token--ds-shadow-raised)]"
           >
             <span className="font-semibold text-ds-text">{c.name}</span>
-            <span className="text-[11px] font-mono text-ds-text-subtlest">{c.code}</span>
           </div>
         ))}
       </div>

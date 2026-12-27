@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
 
 const patchSettingsSchema = z.object({
   defaultCurrency: z.string().trim().min(3).max(6).optional(),
@@ -12,11 +12,8 @@ const patchSettingsSchema = z.object({
 });
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "settings.manage", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission settings.manage required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("settings.manage");
+  if (error) return error;
 
   const settings = await prisma.companySettings.upsert({
     where: { companyId: ctx.companyId },
@@ -28,16 +25,11 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "settings.manage", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission settings.manage required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("settings.manage");
+  if (error) return error;
 
   const parsed = patchSettingsSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 422 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 422);
 
   const before = await prisma.companySettings.findUnique({ where: { companyId: ctx.companyId } });
   const updated = await prisma.companySettings.upsert({

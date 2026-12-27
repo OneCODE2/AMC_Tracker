@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
+import { hasPermission, isScopeEmpty, resolveAllowedScope } from "@/lib/authz";
 
 const createAssetSchema = z.object({
   equipmentTypeId: z.string().uuid(),
@@ -18,10 +19,12 @@ const createAssetSchema = z.object({
 });
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const scope = resolveAllowedScope(ctx, "asset.view");
+  if (isScopeEmpty(scope)) return NextResponse.json({ data: [] });
+
   const assets = await prisma.asset.findMany({
     where: {
       companyId: ctx.companyId,
@@ -52,19 +55,17 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const parsed = createAssetSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 400 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 400);
 
   const homeWh = await prisma.warehouse.findFirst({
     where: { id: parsed.data.homeWarehouseId, companyId: ctx.companyId, deletedAt: null },
   });
   if (!homeWh || !hasPermission(ctx, "asset.manage", { companyId: ctx.companyId, siteId: homeWh.siteId, warehouseId: homeWh.id })) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Warehouse not found.", 404);
   }
 
   const servedIds = Array.from(new Set([homeWh.id, ...(parsed.data.servedWarehouseIds ?? [])]));

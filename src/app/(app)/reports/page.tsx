@@ -20,6 +20,8 @@ interface ReportsPayload {
     approvedSpendInr: number | null;
     complianceTotal: number;
     complianceFiled: number;
+    frequencySetOk: number;
+    frequencyDue: number;
   };
   monthly: Array<{ month: string; workOrders: number; chargeable: number; covered: number; approvedInr: number }>;
   canViewPrices: boolean;
@@ -52,8 +54,10 @@ export default function ReportsPage() {
 
       {data && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-ds-space-200">
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-ds-space-200">
             <Kpi label="Visit Compliance" value={`${data.kpis.visitCompliancePct}%`} hint={`${data.kpis.doneSlots} / ${data.kpis.totalSlots} slots done`} />
+            <Kpi label="Frequency Set (OK)" value={String(data.kpis.frequencySetOk)} hint="Green — not yet due" tone="success" />
+            <Kpi label="Service Due" value={String(data.kpis.frequencyDue)} hint="Red — due or overdue" tone="danger" />
             <Kpi label="Open Work Orders" value={String(data.kpis.openWorkOrders)} hint={`of ${data.kpis.totalWorkOrders} total`} />
             <Kpi label="Chargeable vs Covered" value={`${data.kpis.chargeableWorkOrders} / ${data.kpis.coveredWorkOrders}`} hint="Line/WO billing split" />
             <Kpi
@@ -134,9 +138,15 @@ export default function ReportsPage() {
   );
 }
 
-function Kpi({ label, value, hint }: { label: string; value: string; hint: string }) {
+function Kpi({ label, value, hint, tone }: { label: string; value: string; hint: string; tone?: "success" | "danger" }) {
+  const surface =
+    tone === "success"
+      ? "border-ds-border-success bg-ds-background-success"
+      : tone === "danger"
+        ? "border-ds-border-danger bg-ds-background-danger"
+        : "border-ds-border bg-ds-surface";
   return (
-    <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface p-ds-space-200 shadow-[var(--token--ds-shadow-raised)]">
+    <div className={`rounded-ds-border-radius-200 border p-ds-space-200 shadow-[var(--token--ds-shadow-raised)] ${surface}`}>
       <p className="text-[12px] font-semibold text-ds-text-subtle">{label}</p>
       <p className="mt-1 text-ds-font-metric-medium text-ds-text tabular-nums">{value}</p>
       <p className="mt-0.5 text-[11px] text-ds-text-subtlest">{hint}</p>

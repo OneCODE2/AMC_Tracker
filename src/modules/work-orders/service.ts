@@ -53,6 +53,10 @@ export interface ApprovableLine {
   billingTypeCode: string;
 }
 
+export function computeLineTotal(quantity: number | null, unitPrice: number | null): number | null {
+  return quantity !== null && unitPrice !== null ? Number((quantity * unitPrice).toFixed(2)) : null;
+}
+
 /**
  * Pure business-rule check for work order approval (`AT-8`).
  * - Creator cannot approve own work order (separation of duties).

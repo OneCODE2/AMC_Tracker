@@ -1,25 +1,23 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, isUuid, requireAuth } from "@/lib/api";
+import { hasPermission } from "@/lib/authz";
 
-const idSchema = z.string().uuid();
 const rejectSchema = z.object({ comment: z.string().trim().min(1).max(1000) });
 
 export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Work order not found.", 404);
 
   const wo = await prisma.workOrder.findFirst({
     where: { id, companyId: ctx.companyId, deletedAt: null },
     include: { warehouse: true },
   });
-  if (!wo) return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
+  if (!wo) return apiError("NOT_FOUND", "Work order not found.", 404);
 
   if (
     !hasPermission(ctx, "work_order.approve", {
@@ -28,16 +26,11 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       warehouseId: wo.warehouseId,
     })
   ) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Approval permission required." } }, { status: 403 });
+    return apiError("FORBIDDEN", "Approval permission required.", 403);
   }
 
   const parsed = rejectSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: { code: "REASON_REQUIRED", message: "A rejection comment is required." } },
-      { status: 422 },
-    );
-  }
+  if (!parsed.success) return apiError("REASON_REQUIRED", "A rejection comment is required.", 422);
 
   const updated = await prisma.workOrder.update({
     where: { id: wo.id },

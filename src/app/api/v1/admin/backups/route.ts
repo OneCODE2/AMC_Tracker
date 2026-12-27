@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { requireAuth } from "@/lib/api";
 
 /**
  * Read-only backup status endpoint.
  * Intentionally exposes NO restore or delete mutation — restore is CLI-only (`scripts/restore.sh`).
  */
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "system.health", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission system.health required." } }, { status: 403 });
-  }
+  const { error } = await requireAuth("system.health");
+  if (error) return error;
 
   const runs = await prisma.backupRun.findMany({
     orderBy: { startedAt: "desc" },

@@ -1,21 +1,17 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
-
-const idSchema = z.string().uuid();
+import { apiError, isUuid, requireAuth } from "@/lib/api";
+import { hasPermission } from "@/lib/authz";
 
 /**
  * Submitting a visit marks the linked ScheduleSlot DONE and clears `importedUnverified`.
  */
 export async function POST(_req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Visit not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Visit not found.", 404);
 
   const visit = await prisma.visit.findFirst({
     where: { id, companyId: ctx.companyId, deletedAt: null },
@@ -29,7 +25,7 @@ export async function POST(_req: Request, context: { params: Promise<{ id: strin
       warehouseId: visit.warehouseId,
     })
   ) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Visit not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Visit not found.", 404);
   }
 
   const updated = await prisma.$transaction(async (tx) => {

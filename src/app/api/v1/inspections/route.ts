@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
+import { hasPermission, relatedWarehouseScopeWhere, resolveAllowedScope } from "@/lib/authz";
 
 const createInspectionSchema = z.object({
   warehouseId: z.string().uuid(),
@@ -22,22 +23,15 @@ const createInspectionSchema = z.object({
 });
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const scope = resolveAllowedScope(ctx, "inspection.view");
   const rows = await prisma.inspection.findMany({
     where: {
       companyId: ctx.companyId,
       deletedAt: null,
-      ...(scope.allInCompany
-        ? {}
-        : {
-            OR: [
-              ...(scope.siteIds.length > 0 ? [{ warehouse: { siteId: { in: scope.siteIds } } }] : []),
-              ...(scope.warehouseIds.length > 0 ? [{ warehouseId: { in: scope.warehouseIds } }] : []),
-            ],
-          }),
+      ...relatedWarehouseScopeWhere(scope),
     },
     include: {
       warehouse: { select: { code: true } },
@@ -52,17 +46,15 @@ export async function GET() {
  * Records an inspection checklist. Any item marked FAIL automatically creates a linked WorkOrder.
  */
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const parsed = createInspectionSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 422 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 422);
 
   const wh = await prisma.warehouse.findFirst({ where: { id: parsed.data.warehouseId, companyId: ctx.companyId, deletedAt: null } });
   if (!wh || !hasPermission(ctx, "inspection.record", { companyId: ctx.companyId, siteId: wh.siteId, warehouseId: wh.id })) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
+    return apiError("NOT_FOUND", "Warehouse not found.", 404);
   }
 
   const hasFail = parsed.data.items.some((i) => i.resultCode === "FAIL");

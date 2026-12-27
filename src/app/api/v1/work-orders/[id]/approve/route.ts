@@ -1,25 +1,21 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, isUuid, requireAuth } from "@/lib/api";
+import { hasPermission } from "@/lib/authz";
 import { approveWorkOrderSchema, validateWorkOrderApproval } from "@/modules/work-orders/service";
 
-const idSchema = z.string().uuid();
-
 export async function POST(req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Work order not found.", 404);
 
   const wo = await prisma.workOrder.findFirst({
     where: { id, companyId: ctx.companyId, deletedAt: null },
     include: { warehouse: true, lines: true },
   });
-  if (!wo) return NextResponse.json({ error: { code: "NOT_FOUND", message: "Work order not found." } }, { status: 404 });
+  if (!wo) return apiError("NOT_FOUND", "Work order not found.", 404);
 
   if (
     !hasPermission(ctx, "work_order.approve", {
@@ -28,7 +24,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       warehouseId: wo.warehouseId,
     })
   ) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Approval permission required." } }, { status: 403 });
+    return apiError("FORBIDDEN", "Approval permission required.", 403);
   }
 
   const parsed = approveWorkOrderSchema.safeParse(await req.json().catch(() => ({})));
@@ -47,9 +43,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     requireApprovalForChargeable: settings?.requireApprovalForChargeable ?? true,
   });
 
-  if (!check.ok) {
-    return NextResponse.json({ error: { code: check.code, message: check.message } }, { status: check.status });
-  }
+  if (!check.ok) return apiError(check.code, check.message, check.status);
 
   const now = new Date();
   const updated = await prisma.$transaction(async (tx) => {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
 
 const bodySchema = z.object({
   year: z.number().int().min(2025).max(2040).default(2027),
@@ -12,17 +12,14 @@ const bodySchema = z.object({
  * Keeps legal applicability status UNCONFIRMED until business verifies (OQ-12).
  */
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "compliance.manage", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission compliance.manage required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("compliance.manage");
+  if (error) return error;
 
   const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
   const year = parsed.success ? parsed.data.year : 2027;
 
   const site = await prisma.site.findFirst({ where: { companyId: ctx.companyId, deletedAt: null } });
-  if (!site) return NextResponse.json({ error: { code: "NO_SITE", message: "No site configured." } }, { status: 400 });
+  if (!site) return apiError("NO_SITE", "No site configured.", 400);
 
   const rules = await prisma.complianceRule.findMany({ where: { companyId: ctx.companyId, isActive: true } });
   let createdCount = 0;

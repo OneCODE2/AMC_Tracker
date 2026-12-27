@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
+import { relatedWarehouseScopeWhere, resolveAllowedScope } from "@/lib/authz";
 
 const createComplianceSchema = z.object({
   warehouseId: z.string().uuid().nullable().optional(),
@@ -13,8 +14,8 @@ const createComplianceSchema = z.object({
 });
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const scope = resolveAllowedScope(ctx, "compliance.view");
   const [rules, items, settings] = await Promise.all([
@@ -23,15 +24,7 @@ export async function GET() {
       where: {
         companyId: ctx.companyId,
         deletedAt: null,
-        ...(scope.allInCompany
-          ? {}
-          : {
-              OR: [
-                { warehouseId: null },
-                ...(scope.siteIds.length > 0 ? [{ siteId: { in: scope.siteIds } }] : []),
-                ...(scope.warehouseIds.length > 0 ? [{ warehouseId: { in: scope.warehouseIds } }] : []),
-              ],
-            }),
+        ...relatedWarehouseScopeWhere(scope, { includeNullWarehouse: true }),
       },
       include: {
         warehouse: { select: { id: true, code: true } },
@@ -59,19 +52,14 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "compliance.manage", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission compliance.manage required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("compliance.manage");
+  if (error) return error;
 
   const parsed = createComplianceSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 422 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 422);
 
   const site = await prisma.site.findFirst({ where: { companyId: ctx.companyId, deletedAt: null } });
-  if (!site) return NextResponse.json({ error: { code: "NO_SITE", message: "No site configured." } }, { status: 400 });
+  if (!site) return apiError("NO_SITE", "No site configured.", 400);
 
   const item = await prisma.complianceItem.create({
     data: {

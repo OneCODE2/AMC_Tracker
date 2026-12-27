@@ -2,14 +2,15 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission, resolveAllowedScope } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
+import { hasPermission, relatedWarehouseScopeWhere, resolveAllowedScope } from "@/lib/authz";
 import { getStorageProvider } from "@/lib/storage/local";
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export async function GET(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const url = new URL(req.url);
   const entityType = url.searchParams.get("entityType");
@@ -22,15 +23,7 @@ export async function GET(req: Request) {
       deletedAt: null,
       ...(entityType ? { entityType } : {}),
       ...(entityId ? { entityId } : {}),
-      ...(scope.allInCompany
-        ? {}
-        : {
-            OR: [
-              { warehouseId: null },
-              ...(scope.siteIds.length > 0 ? [{ warehouse: { siteId: { in: scope.siteIds } } }] : []),
-              ...(scope.warehouseIds.length > 0 ? [{ warehouseId: { in: scope.warehouseIds } }] : []),
-            ],
-          }),
+      ...relatedWarehouseScopeWhere(scope, { includeNullWarehouse: true }),
     },
     select: {
       id: true,
@@ -50,13 +43,11 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const form = await req.formData().catch(() => null);
-  if (!form) {
-    return NextResponse.json({ error: { code: "INVALID_FORM", message: "Expected multipart/form-data." } }, { status: 400 });
-  }
+  if (!form) return apiError("INVALID_FORM", "Expected multipart/form-data.", 400);
 
   const file = form.get("file");
   const entityType = String(form.get("entityType") ?? "").trim();
@@ -65,26 +56,20 @@ export async function POST(req: Request) {
   const warehouseId = warehouseIdRaw ? String(warehouseIdRaw).trim() : null;
 
   if (!(file instanceof File) || !entityType || !entityId) {
-    return NextResponse.json(
-      { error: { code: "VALIDATION_ERROR", message: "file, entityType, and entityId are required." } },
-      { status: 400 },
-    );
+    return apiError("VALIDATION_ERROR", "file, entityType, and entityId are required.", 400);
   }
 
   if (file.size === 0 || file.size > MAX_BYTES) {
-    return NextResponse.json(
-      { error: { code: "INVALID_SIZE", message: "File must be between 1 byte and 10 MB." } },
-      { status: 422 },
-    );
+    return apiError("INVALID_SIZE", "File must be between 1 byte and 10 MB.", 422);
   }
 
   if (warehouseId) {
     const wh = await prisma.warehouse.findFirst({ where: { id: warehouseId, companyId: ctx.companyId, deletedAt: null } });
     if (!wh || !hasPermission(ctx, "attachment.upload", { companyId: ctx.companyId, siteId: wh.siteId, warehouseId: wh.id })) {
-      return NextResponse.json({ error: { code: "NOT_FOUND", message: "Warehouse not found." } }, { status: 404 });
+      return apiError("NOT_FOUND", "Warehouse not found.", 404);
     }
   } else if (!hasPermission(ctx, "attachment.upload", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Upload permission required." } }, { status: 403 });
+    return apiError("FORBIDDEN", "Upload permission required.", 403);
   }
 
   const ext = path.extname(file.name).slice(0, 12).replace(/[^a-zA-Z0-9.]/g, "");

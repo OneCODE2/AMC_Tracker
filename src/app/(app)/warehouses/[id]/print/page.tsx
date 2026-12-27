@@ -19,6 +19,9 @@ interface PrintPayload {
       quantity: number | null;
       notes: string | null;
       rawSourceValue: string | null;
+      frequencyLabel: string | null;
+      serviceStatus: "NOT_SET" | "OK" | "DUE";
+      nextDueDate: string | null;
     }>;
   } | null;
 }
@@ -70,16 +73,42 @@ export default function PrintableWarehouseRegisterPage() {
                 <th className="p-2 border border-neutral-300">Category</th>
                 <th className="p-2 border border-neutral-300">Equipment Type</th>
                 <th className="p-2 border border-neutral-300">Presence Status</th>
+                <th className="p-2 border border-neutral-300">Frequency / Service</th>
                 <th className="p-2 border border-neutral-300 text-right">Qty</th>
                 <th className="p-2 border border-neutral-300">Notes</th>
               </tr>
             </thead>
             <tbody>
               {(data.activeVersion?.lines ?? []).map((l) => (
-                <tr key={l.id}>
+                <tr
+                  key={l.id}
+                  className={
+                    l.presence === "PRESENT" && l.serviceStatus === "OK"
+                      ? "bg-green-50"
+                      : l.presence === "PRESENT" && l.serviceStatus === "DUE"
+                        ? "bg-red-50"
+                        : ""
+                  }
+                >
                   <td className="p-2 border border-neutral-300">{l.categoryName}</td>
                   <td className="p-2 border border-neutral-300 font-medium">{l.typeName}</td>
                   <td className="p-2 border border-neutral-300">{l.presence}</td>
+                  <td className="p-2 border border-neutral-300">
+                    {l.frequencyLabel ? (
+                      <span
+                        className={
+                          l.serviceStatus === "DUE"
+                            ? "font-semibold text-red-700"
+                            : "font-semibold text-green-700"
+                        }
+                      >
+                        {l.frequencyLabel} · {l.serviceStatus}
+                        {l.nextDueDate ? ` (Due ${l.nextDueDate})` : ""}
+                      </span>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td className="p-2 border border-neutral-300 text-right tabular-nums">{l.quantity ?? "—"}</td>
                   <td className="p-2 border border-neutral-300">{l.notes ?? l.rawSourceValue ?? ""}</td>
                 </tr>

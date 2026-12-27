@@ -1,26 +1,14 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { assertWarehouseAccess, AuthorizationError, getAuthContextFromCookie } from "@/lib/authz";
-
-const idSchema = z.string().uuid();
+import { apiError, isUuid, requireAuth } from "@/lib/api";
+import { hasPermission } from "@/lib/authz";
 
 export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) {
-    return NextResponse.json(
-      { error: { code: "UNAUTHORIZED", message: "Sign in required." } },
-      { status: 401 },
-    );
-  }
+  const { ctx, error } = await requireAuth();
+  if (error) return error;
 
   const { id } = await context.params;
-  if (!idSchema.safeParse(id).success) {
-    return NextResponse.json(
-      { error: { code: "NOT_FOUND", message: "Warehouse not found." } },
-      { status: 404 },
-    );
-  }
+  if (!isUuid(id)) return apiError("NOT_FOUND", "Warehouse not found.", 404);
 
   const warehouse = await prisma.warehouse.findFirst({
     where: { id, deletedAt: null },
@@ -30,27 +18,15 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
     },
   });
 
-  if (!warehouse) {
-    return NextResponse.json(
-      { error: { code: "NOT_FOUND", message: "Warehouse not found." } },
-      { status: 404 },
-    );
-  }
-
-  try {
-    assertWarehouseAccess(ctx, "org.view", {
+  if (
+    !warehouse ||
+    !hasPermission(ctx, "org.view", {
       companyId: warehouse.companyId,
       siteId: warehouse.siteId,
       warehouseId: warehouse.id,
-    });
-  } catch (err) {
-    if (err instanceof AuthorizationError) {
-      return NextResponse.json(
-        { error: { code: "NOT_FOUND", message: "Warehouse not found." } },
-        { status: err.status },
-      );
-    }
-    throw err;
+    })
+  ) {
+    return apiError("NOT_FOUND", "Warehouse not found.", 404);
   }
 
   return NextResponse.json({ data: warehouse });
