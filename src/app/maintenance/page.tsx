@@ -9,7 +9,7 @@ export default function MaintenancePage() {
         </div>
         <h1 className="text-ds-font-heading-medium text-ds-text">Scheduled Maintenance</h1>
         <p className="text-[14px] text-ds-text-subtle">
-          OCLP AMC Tracker is temporarily offline for planned database maintenance or upgrades. Please check back in a few
+          AMC Tracker is temporarily offline for planned database maintenance or upgrades. Please check back in a few
           minutes.
         </p>
       </div>

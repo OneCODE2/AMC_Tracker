@@ -3,17 +3,25 @@ import { NextResponse } from "next/server";
 const openApiSpec = {
   openapi: "3.1.0",
   info: {
-    title: "OCLP Multi-Warehouse AMC Tracker API",
+    title: "AMC Tracker API",
     version: "1.0.0",
     description:
-      "REST API for Orange City Logistic Park fire-system AMC tracking, equipment registers, work orders, approvals, compliance, attachments, reports, and imports. All warehouse-scoped endpoints return 404 for unassigned warehouses.",
+      "Multi-workspace REST API for AMC tracking, equipment registers, work orders, approvals, compliance, attachments, reports, and imports. All warehouse-scoped endpoints return 404 for unassigned warehouses.",
   },
   servers: [{ url: "/api/v1", description: "Version 1 API" }],
   paths: {
     "/health": { get: { summary: "Health check (DB connectivity & latency)", tags: ["Platform"] } },
     "/auth/login": { post: { summary: "Sign in with email & password", tags: ["Auth"] } },
     "/auth/logout": { post: { summary: "Clear session cookie", tags: ["Auth"] } },
-    "/auth/me": { get: { summary: "Current authenticated user & permissions", tags: ["Auth"] } },
+    "/auth/me": { get: { summary: "Current authenticated user, active workspace, accessible workspaces, and permissions", tags: ["Auth"] } },
+    "/workspaces/switch": { post: { summary: "Switch active workspace in session cookie (verified server-side)", tags: ["Workspaces"] } },
+    "/admin/workspaces": {
+      get: { summary: "List all workspaces with counts (Super Admin only)", tags: ["Workspaces"] },
+      post: { summary: "Create and bootstrap a new workspace (Super Admin only)", tags: ["Workspaces"] },
+    },
+    "/admin/workspaces/{id}": {
+      patch: { summary: "Update, archive, or restore a workspace (Super Admin only)", tags: ["Workspaces"] },
+    },
     "/warehouses": { get: { summary: "List warehouses scoped to caller", tags: ["Organisation"] } },
     "/warehouses/{id}": { get: { summary: "Warehouse detail (404 if unassigned)", tags: ["Organisation"] } },
     "/warehouses/{id}/equipment-list": {

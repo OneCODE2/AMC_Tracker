@@ -15,8 +15,19 @@ export interface AuthContext {
   userId: string;
   email: string;
   fullName: string;
+  /** Active workspace ID (Company.id) for this session */
   companyId: string;
+  /** User's home workspace ID (User.companyId) */
+  homeCompanyId?: string;
+  /** True when user holds the platform-level SUPER_ADMIN role */
+  isSuperAdmin?: boolean;
   assignments: ScopedRoleAssignment[];
+}
+
+export function isSuperAdminContext(
+  ctx: Pick<AuthContext, "assignments" | "isSuperAdmin">,
+): boolean {
+  return Boolean(ctx.isSuperAdmin || ctx.assignments.some((a) => a.roleCode === "SUPER_ADMIN"));
 }
 
 export class AuthorizationError extends Error {
@@ -214,18 +225,96 @@ export async function getAuthContextFromToken(token: string | undefined | null):
 
   if (!user || !user.isActive || user.deletedAt) return null;
 
+  const isSuperAdmin = user.roleAssignments.some((ra) => ra.role.code === "SUPER_ADMIN");
+  const memberCompanyIds = new Set<string>([
+    user.companyId,
+    ...user.roleAssignments.map((ra) => ra.companyId),
+  ]);
+
+  let activeCompanyId = user.companyId;
+  if (payload.companyId !== user.companyId) {
+    if (isSuperAdmin) {
+      const targetCompany = await prisma.company.findFirst({
+        where: { id: payload.companyId, deletedAt: null },
+        select: { id: true },
+      });
+      if (targetCompany) {
+        activeCompanyId = targetCompany.id;
+      }
+    } else if (memberCompanyIds.has(payload.companyId)) {
+      const targetCompany = await prisma.company.findFirst({
+        where: { id: payload.companyId, deletedAt: null },
+        select: { id: true },
+      });
+      if (targetCompany) {
+        activeCompanyId = targetCompany.id;
+      }
+    }
+  }
+
+  const assignments: ScopedRoleAssignment[] = user.roleAssignments.map((ra) => ({
+    roleCode: ra.role.code,
+    companyId: ra.companyId,
+    siteId: ra.siteId,
+    warehouseId: ra.warehouseId,
+    categoryId: ra.categoryId,
+    permissions: ra.role.rolePermissions.map((rp) => rp.permission.code),
+  }));
+
+  // When a Super Admin enters another workspace, project their SUPER_ADMIN grant onto activeCompanyId
+  // so all workspace-scoped API routes and permission checks work uniformly without special-casing.
+  if (isSuperAdmin && !assignments.some((a) => a.roleCode === "SUPER_ADMIN" && a.companyId === activeCompanyId)) {
+    const superPerms = Array.from(
+      new Set(assignments.filter((a) => a.roleCode === "SUPER_ADMIN").flatMap((a) => a.permissions)),
+    );
+    assignments.push({
+      roleCode: "SUPER_ADMIN",
+      companyId: activeCompanyId,
+      siteId: null,
+      warehouseId: null,
+      categoryId: null,
+      permissions: superPerms,
+    });
+  }
+
   return {
     userId: user.id,
     email: user.email,
     fullName: user.fullName,
-    companyId: user.companyId,
-    assignments: user.roleAssignments.map((ra) => ({
-      roleCode: ra.role.code,
-      companyId: ra.companyId,
-      siteId: ra.siteId,
-      warehouseId: ra.warehouseId,
-      categoryId: ra.categoryId,
-      permissions: ra.role.rolePermissions.map((rp) => rp.permission.code),
-    })),
+    companyId: activeCompanyId,
+    homeCompanyId: user.companyId,
+    isSuperAdmin,
+    assignments,
   };
+}
+
+export interface AccessibleWorkspace {
+  id: string;
+  code: string;
+  name: string;
+  isDemo: boolean;
+}
+
+export async function getAccessibleWorkspaces(ctx: AuthContext): Promise<AccessibleWorkspace[]> {
+  if (isSuperAdminContext(ctx)) {
+    return prisma.company.findMany({
+      where: { deletedAt: null },
+      select: { id: true, code: true, name: true, isDemo: true },
+      orderBy: [{ isDemo: "asc" }, { name: "asc" }],
+    });
+  }
+
+  const allowedIds = Array.from(
+    new Set([
+      ctx.companyId,
+      ...(ctx.homeCompanyId ? [ctx.homeCompanyId] : []),
+      ...ctx.assignments.map((a) => a.companyId),
+    ]),
+  );
+
+  return prisma.company.findMany({
+    where: { id: { in: allowedIds }, deletedAt: null },
+    select: { id: true, code: true, name: true, isDemo: true },
+    orderBy: [{ name: "asc" }],
+  });
 }

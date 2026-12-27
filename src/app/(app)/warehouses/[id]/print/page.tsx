@@ -58,8 +58,8 @@ export default function PrintableWarehouseRegisterPage() {
         <>
           <div className="border-b-2 border-black pb-4 flex items-start justify-between">
             <div>
-              <h1 className="text-xl font-bold">Orange City Logistic Park, Nagpur</h1>
-              <p className="text-sm">Fire Protection Equipment Register — <strong>{data.warehouse.code}</strong> ({data.warehouse.displayName})</p>
+              <h1 className="text-xl font-bold">Equipment Register — {data.warehouse.displayName}</h1>
+              <p className="text-sm">Warehouse Code: <strong>{data.warehouse.code}</strong></p>
             </div>
             <div className="text-right text-xs">
               <div>Version: <strong>v{data.activeVersion?.versionNo ?? "—"} ({formatVersionStatus(data.activeVersion?.status)})</strong></div>

@@ -14,7 +14,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_state_mismatch: "Google sign-in session expired or could not be verified. Please try again.",
   google_email_unverified: "Your Google account email is not verified.",
   google_account_not_found:
-    "No OCLP Tracker account exists for that Google email. Ask an administrator to add your account first.",
+    "No AMC Tracker account exists for that Google email. Ask an administrator to add your account first.",
   google_account_disabled: "This account is disabled. Please contact your administrator.",
   google_oauth_failed: "Google sign-in failed. Please try again or use your email and password.",
 };
@@ -87,9 +87,9 @@ function LoginForm() {
           <div className="h-11 w-11 rounded-ds-border-radius-200 bg-ds-background-danger-bold text-ds-text-inverse flex items-center justify-center mb-ds-space-150">
             <Flame className="h-6 w-6" />
           </div>
-          <h1 className="text-ds-font-heading-medium text-ds-text">OCLP AMC Tracker</h1>
+          <h1 className="text-ds-font-heading-medium text-ds-text">AMC Tracker</h1>
           <p className="mt-ds-space-050 text-[13px] text-ds-text-subtle">
-            Orange City Logistic Park, Nagpur
+            Multi-workspace maintenance &amp; compliance platform
           </p>
         </div>
 

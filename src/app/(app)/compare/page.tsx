@@ -137,7 +137,7 @@ export default function CompareWarehousesPage() {
         <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface">
           <ZeroState
             title="No published equipment lists yet"
-            description="Run the OCLP Workbook Importer on the Import / Export page to populate WH-01 through WH-08."
+            description="Add warehouses or run the workbook importer on the Import / Export page to compare equipment across locations."
           />
         </div>
       ) : (

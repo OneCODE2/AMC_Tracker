@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAuthContextFromCookie } from "@/lib/authz";
+import { getAccessibleWorkspaces, getAuthContextFromCookie, isSuperAdminContext } from "@/lib/authz";
 
 export async function GET() {
   const ctx = await getAuthContextFromCookie();
@@ -12,6 +12,8 @@ export async function GET() {
 
   const permissions = Array.from(new Set(ctx.assignments.flatMap((a) => a.permissions)));
   const roles = Array.from(new Set(ctx.assignments.map((a) => a.roleCode)));
+  const workspaces = await getAccessibleWorkspaces(ctx);
+  const activeWorkspace = workspaces.find((w) => w.id === ctx.companyId) ?? null;
 
   return NextResponse.json({
     data: {
@@ -19,6 +21,9 @@ export async function GET() {
       email: ctx.email,
       fullName: ctx.fullName,
       companyId: ctx.companyId,
+      isSuperAdmin: isSuperAdminContext(ctx),
+      activeWorkspace,
+      workspaces,
       roles,
       permissions,
     },

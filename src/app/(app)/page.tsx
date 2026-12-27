@@ -31,7 +31,8 @@ export default async function SiteDashboardPage() {
     orderBy: { code: "asc" },
   });
 
-  const [workOrderCount, doneSlots, totalSlots, openFlagsCount, statusLookup] = await Promise.all([
+  const [workspace, workOrderCount, doneSlots, totalSlots, openFlagsCount, statusLookup] = await Promise.all([
+    prisma.company.findUnique({ where: { id: ctx.companyId }, select: { name: true } }),
     prisma.workOrder.count({ where: { companyId: ctx.companyId, deletedAt: null } }),
     prisma.scheduleSlot.count({ where: { companyId: ctx.companyId, statusCode: "DONE" } }),
     prisma.scheduleSlot.count({ where: { companyId: ctx.companyId } }),
@@ -67,21 +68,20 @@ export default async function SiteDashboardPage() {
   return (
     <div className="space-y-ds-space-300">
       <PageHeader
-        title="Site Dashboard"
+        title="Dashboard"
         description="Overview of accessible warehouses, equipment counts, AMC slots, and open data flags."
-        breadcrumbs={[{ label: "Orange City Logistic Park" }, { label: "Dashboard" }]}
+        breadcrumbs={[{ label: workspace?.name ?? "Workspace" }, { label: "Dashboard" }]}
       />
 
       {warehouses.length === 0 ? (
-        <SectionMessage appearance="information" title="Ready for Phase 3 workbook import">
-          Go to <Link href="/imports" className="font-semibold text-ds-link underline">Import / Export</Link> to
-          preview and import <code>docs/source/AMC_Tracker_OCLP.xlsx</code> in one transaction.
+        <SectionMessage appearance="information" title="Your workspace is ready">
+          Add warehouses under <Link href="/warehouses" className="font-semibold text-ds-link underline">Warehouses</Link> or
+          use <Link href="/imports" className="font-semibold text-ds-link underline">Import / Export</Link> to bulk-load data from an Excel workbook.
         </SectionMessage>
       ) : (
         openFlagsCount > 0 && (
-          <SectionMessage appearance="warning" title={`${openFlagsCount} open data quality flags require site confirmation`}>
-            Pump-house sharing conflicts (WH-03/04 notes vs. formula), WH-08 detectors with 0 FACP, and imported
-            &quot;Done&quot; slots without dated visit logs are flagged in{" "}
+          <SectionMessage appearance="warning" title={`${openFlagsCount} open data quality flags require confirmation`}>
+            Imported conflicts, missing references, or unverified records are flagged in{" "}
             <Link href="/compare" className="font-semibold text-ds-link underline">Compare Matrix</Link>.
           </SectionMessage>
         )
@@ -132,8 +132,8 @@ export default async function SiteDashboardPage() {
         {warehouses.length === 0 ? (
           <div className="rounded-ds-border-radius-200 border border-ds-border bg-ds-surface shadow-[var(--token--ds-shadow-raised)]">
             <ZeroState
-              title="No warehouses imported yet"
-              description="Open Import / Export to load WH-01 through WH-08 from the OCLP workbook."
+              title="No warehouses added yet"
+              description="Create warehouses or import an Excel workbook to populate this workspace."
             />
           </div>
         ) : (

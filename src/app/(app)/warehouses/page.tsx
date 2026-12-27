@@ -99,7 +99,7 @@ export default function WarehousesPage() {
         data={filtered}
         isLoading={query.isLoading}
         emptyTitle="No warehouses available"
-        emptyDescription="Phase 3 will import WH-01 to WH-08 from the OCLP workbook."
+        emptyDescription="Add a warehouse or import an Excel workbook to get started."
         toolbar={
           <TextField
             appearance="standard"

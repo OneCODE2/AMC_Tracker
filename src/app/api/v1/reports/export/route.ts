@@ -30,7 +30,7 @@ export async function GET(req: Request) {
 
   const wb = new ExcelJS.Workbook();
   const notice = wb.addWorksheet("Notice");
-  notice.addRow(["OCLP AMC Tracker — Report Export"]);
+  notice.addRow(["AMC Tracker — Report Export"]);
   notice.addRow(["IMPORTANT: Exports are NOT backups. They exclude attachments, password hashes, and RBAC assignments."]);
   notice.addRow(["Generated At", new Date().toISOString()]);
   notice.addRow(["Exported By", sanitizeExcelText(ctx.email)]);

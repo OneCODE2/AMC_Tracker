@@ -212,7 +212,7 @@ export default function CatalogPage() {
         columns={columns}
         data={typesQuery.data ?? []}
         emptyTitle={typesQuery.isLoading ? "Loading catalog..." : "No equipment types yet"}
-        emptyDescription="Import the OCLP workbook or add a type directly."
+        emptyDescription="Add an equipment type directly or import from a workbook."
       />
 
       <Modal open={catOpen} onClose={() => setCatOpen(false)} title="Add Equipment Category" size="sm">

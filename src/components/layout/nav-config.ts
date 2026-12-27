@@ -4,6 +4,7 @@ export interface NavItemConfig {
   href: string;
   iconKey:
     | "dashboard"
+    | "workspaces"
     | "warehouses"
     | "catalog"
     | "assets"
@@ -20,6 +21,7 @@ export interface NavItemConfig {
     | "health"
     | "backups";
   permission?: string;
+  superAdminOnly?: boolean;
   phaseBadge?: string;
 }
 
@@ -31,7 +33,7 @@ export interface NavSectionConfig {
 export const APP_NAV_SECTIONS: NavSectionConfig[] = [
   {
     items: [
-      { id: "dashboard", label: "Site Dashboard", href: "/", iconKey: "dashboard" },
+      { id: "dashboard", label: "Dashboard", href: "/", iconKey: "dashboard" },
       { id: "warehouses", label: "Warehouses", href: "/warehouses", iconKey: "warehouses", permission: "org.view" },
       { id: "compare", label: "Compare Matrix", href: "/compare", iconKey: "reports", permission: "equipment_list.view" },
     ],
@@ -58,6 +60,7 @@ export const APP_NAV_SECTIONS: NavSectionConfig[] = [
   {
     title: "Administration",
     items: [
+      { id: "workspaces", label: "Workspaces", href: "/admin/workspaces", iconKey: "workspaces", superAdminOnly: true },
       { id: "users", label: "Users & Roles", href: "/admin/users", iconKey: "users", permission: "users.view" },
       { id: "audit", label: "Audit Log", href: "/admin/audit", iconKey: "audit", permission: "audit.view" },
       { id: "settings", label: "Settings", href: "/admin/settings", iconKey: "settings", permission: "settings.manage" },
