@@ -32,7 +32,10 @@ export async function GET() {
       },
       orderBy: { dueDate: "asc" },
     }),
-    prisma.companySettings.findUnique({ where: { companyId: ctx.companyId } }),
+    prisma.companySettings.findUnique({
+      where: { companyId: ctx.companyId },
+      select: { defaultReminderOffsetsDays: true },
+    }),
   ]);
 
   const nowMs = Date.now();

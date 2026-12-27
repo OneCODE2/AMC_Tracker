@@ -29,7 +29,12 @@ export async function GET() {
       ...warehouseScopeWhere(scope),
     },
     include: {
-      occupancies: { where: { endDate: null }, take: 1, orderBy: { startDate: "desc" } },
+      occupancies: {
+        where: { endDate: null },
+        take: 1,
+        orderBy: { startDate: "desc" },
+        select: { occupantName: true },
+      },
       equipmentLists: {
         where: { status: "PUBLISHED", deletedAt: null },
         take: 1,

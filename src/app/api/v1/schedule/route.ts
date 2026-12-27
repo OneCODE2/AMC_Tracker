@@ -8,32 +8,38 @@ export async function GET() {
   if (error) return error;
 
   const scope = resolveAllowedScope(ctx, "schedule.view");
-  const warehouses = await prisma.warehouse.findMany({
-    where: {
-      companyId: ctx.companyId,
-      deletedAt: null,
-      ...warehouseScopeWhere(scope),
-    },
-    include: {
-      occupancies: { where: { endDate: null }, take: 1, orderBy: { startDate: "desc" } },
-      scheduleSlots: {
-        include: {
-          visits: {
-            where: { deletedAt: null, statusCode: "SUBMITTED" },
-            select: { id: true, visitDate: true },
-          },
-        },
-        orderBy: { monthNo: "asc" },
+  const [warehouses, contract] = await Promise.all([
+    prisma.warehouse.findMany({
+      where: {
+        companyId: ctx.companyId,
+        deletedAt: null,
+        ...warehouseScopeWhere(scope),
       },
-    },
-    orderBy: { code: "asc" },
-  });
-
-  const contract = await prisma.amcContract.findFirst({
-    where: { companyId: ctx.companyId, deletedAt: null },
-    include: { vendor: { select: { name: true } } },
-    orderBy: { startDate: "desc" },
-  });
+      include: {
+        occupancies: {
+          where: { endDate: null },
+          take: 1,
+          orderBy: { startDate: "desc" },
+          select: { occupantName: true },
+        },
+        scheduleSlots: {
+          include: {
+            visits: {
+              where: { deletedAt: null, statusCode: "SUBMITTED" },
+              select: { id: true, visitDate: true },
+            },
+          },
+          orderBy: { monthNo: "asc" },
+        },
+      },
+      orderBy: { code: "asc" },
+    }),
+    prisma.amcContract.findFirst({
+      where: { companyId: ctx.companyId, deletedAt: null },
+      include: { vendor: { select: { name: true } } },
+      orderBy: { startDate: "desc" },
+    }),
+  ]);
 
   const rows = warehouses.map((w) => {
     const doneCount = w.scheduleSlots.filter((s) => s.statusCode === "DONE").length;

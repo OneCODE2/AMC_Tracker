@@ -33,11 +33,14 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
   const url = new URL(req.url);
   const versionParam = url.searchParams.get("version");
 
-  const versions = await prisma.equipmentListVersion.findMany({
-    where: { warehouseId: warehouse.id, deletedAt: null },
-    select: { id: true, versionNo: true, status: true, effectiveFrom: true, changeReason: true, approvedAt: true },
-    orderBy: { versionNo: "desc" },
-  });
+  const [versions, lookup] = await Promise.all([
+    prisma.equipmentListVersion.findMany({
+      where: { warehouseId: warehouse.id, deletedAt: null },
+      select: { id: true, versionNo: true, status: true, effectiveFrom: true, changeReason: true, approvedAt: true },
+      orderBy: { versionNo: "desc" },
+    }),
+    loadServiceStatusLookup(prisma, warehouse.companyId, [warehouse.id]),
+  ]);
 
   const targetMeta = versionParam
     ? versions.find((v) => v.versionNo === Number(versionParam))
@@ -59,7 +62,6 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
       })
     : null;
 
-  const lookup = await loadServiceStatusLookup(prisma, warehouse.companyId, [warehouse.id]);
   const now = new Date();
   const target = { companyId: warehouse.companyId, siteId: warehouse.siteId, warehouseId: warehouse.id };
   const canEditFrequency =

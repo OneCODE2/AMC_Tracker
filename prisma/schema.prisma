@@ -130,6 +130,7 @@ model Warehouse {
 
   @@unique([siteId, code])
   @@index([companyId])
+  @@index([companyId, deletedAt, code])
   @@map("warehouses")
 }
 
@@ -150,6 +151,7 @@ model Occupancy {
   warehouse Warehouse @relation(fields: [warehouseId], references: [id])
 
   @@index([warehouseId])
+  @@index([warehouseId, endDate, startDate])
   @@map("occupancies")
 }
 
@@ -350,6 +352,7 @@ model EquipmentType {
 
   @@unique([categoryId, normalisedName])
   @@index([companyId, code])
+  @@index([companyId, deletedAt, ownerWarehouseId])
   @@map("equipment_types")
 }
 
@@ -440,6 +443,8 @@ model EquipmentListVersion {
 
   @@unique([warehouseId, versionNo])
   @@index([companyId, warehouseId])
+  @@index([companyId, status, deletedAt, warehouseId])
+  @@index([warehouseId, status, deletedAt])
   @@map("equipment_list_versions")
 }
 
@@ -460,6 +465,7 @@ model EquipmentListLine {
   inspections   Inspection[]
 
   @@unique([versionId, equipmentTypeId, variant])
+  @@index([equipmentTypeId])
   @@map("equipment_list_lines")
 }
 
@@ -497,6 +503,8 @@ model Asset {
 
   @@unique([companyId, assetTag])
   @@index([homeWarehouseId])
+  @@index([companyId, deletedAt, assetTag])
+  @@index([companyId, deletedAt, sharingVerificationStatus])
   @@map("assets")
 }
 
@@ -510,6 +518,7 @@ model AssetWarehouse {
   warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
 
   @@id([assetId, warehouseId])
+  @@index([warehouseId])
   @@map("asset_warehouses")
 }
 
@@ -565,6 +574,7 @@ model AmcContract {
   warehouses ContractWarehouse[]
 
   @@unique([companyId, contractCode])
+  @@index([companyId, deletedAt, startDate])
   @@map("amc_contracts")
 }
 
@@ -604,6 +614,7 @@ model ScheduleSlot {
 
   @@unique([contractWarehouseId, slotMonth])
   @@index([companyId, warehouseId, slotMonth])
+  @@index([companyId, warehouseId, monthNo])
   @@map("schedule_slots")
 }
 
@@ -636,6 +647,8 @@ model Visit {
   inspections  Inspection[]
 
   @@index([companyId, warehouseId, visitDate])
+  @@index([companyId, warehouseId, statusCode, deletedAt, visitDate])
+  @@index([scheduleSlotId, statusCode, deletedAt])
   @@map("visits")
 }
 
@@ -686,6 +699,9 @@ model WorkOrder {
 
   @@unique([companyId, woNumber])
   @@index([companyId, warehouseId, statusCode])
+  @@index([companyId, deletedAt, reportedOn, createdAt])
+  @@index([companyId, billingTypeCode, statusCode, deletedAt])
+  @@index([companyId, warehouseId, statusCode, deletedAt, reportedOn])
   @@map("work_orders")
 }
 
@@ -698,6 +714,7 @@ model WorkOrderVisit {
   visit     Visit     @relation(fields: [visitId], references: [id], onDelete: Cascade)
 
   @@id([workOrderId, visitId])
+  @@index([visitId])
   @@map("work_order_visits")
 }
 
@@ -750,6 +767,7 @@ model Inspection {
   items     InspectionItem[]
 
   @@index([companyId, warehouseId, inspectedOn])
+  @@index([companyId, deletedAt, inspectedOn])
   @@map("inspections")
 }
 
@@ -765,6 +783,7 @@ model InspectionItem {
   inspection         Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
   generatedWorkOrder WorkOrder? @relation(fields: [generatedWorkOrderId], references: [id])
 
+  @@index([inspectionId])
   @@map("inspection_items")
 }
 
@@ -816,6 +835,8 @@ model ComplianceItem {
   responsibleUser User?           @relation("ComplianceResponsible", fields: [responsibleUserId], references: [id])
 
   @@index([companyId, dueDate])
+  @@index([companyId, deletedAt, dueDate])
+  @@index([companyId, warehouseId, deletedAt])
   @@map("compliance_items")
 }
 
@@ -868,6 +889,8 @@ model Attachment {
   uploadedBy User       @relation("AttachmentUploader", fields: [uploadedById], references: [id])
 
   @@index([entityType, entityId])
+  @@index([companyId, deletedAt, createdAt])
+  @@index([companyId, warehouseId, deletedAt])
   @@map("attachments")
 }
 
@@ -913,6 +936,8 @@ model AuditLog {
 
   @@index([companyId, createdAt])
   @@index([entityType, entityId])
+  @@index([companyId, entityType, createdAt])
+  @@index([companyId, warehouseId, createdAt])
   @@map("audit_logs")
 }
 
@@ -989,6 +1014,7 @@ model DataQualityFlag {
   resolvedBy User?      @relation("FlagResolver", fields: [resolvedById], references: [id])
 
   @@index([companyId, status])
+  @@index([companyId, status, flagCode, createdAt])
   @@map("data_quality_flags")
 }
 

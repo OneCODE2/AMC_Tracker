@@ -28,7 +28,13 @@ export async function GET() {
     }),
     prisma.workOrder.findMany({
       where: { companyId: ctx.companyId, warehouseId: { in: allowedIds }, deletedAt: null },
-      include: { lines: true, warehouse: { select: { code: true } } },
+      select: {
+        reportedOn: true,
+        statusCode: true,
+        billingTypeCode: true,
+        approvedAt: true,
+        lines: canViewPrices ? { select: { billingTypeCode: true, lineTotal: true } } : false,
+      },
     }),
     prisma.complianceItem.findMany({
       where: {
@@ -65,7 +71,7 @@ export async function GET() {
         .reduce(
           (sum, w) =>
             sum +
-            w.lines.reduce(
+            (w.lines ?? []).reduce(
               (s, l) => s + (l.billingTypeCode === "EXTRA_CHARGEABLE" && l.lineTotal ? Number(l.lineTotal) : 0),
               0,
             ),
@@ -85,7 +91,7 @@ export async function GET() {
     if (wo.billingTypeCode === "EXTRA_CHARGEABLE") curr.chargeable += 1;
     else curr.covered += 1;
     if (canViewPrices && wo.approvedAt) {
-      curr.approvedInr += wo.lines.reduce(
+      curr.approvedInr += (wo.lines ?? []).reduce(
         (s, l) => s + (l.billingTypeCode === "EXTRA_CHARGEABLE" && l.lineTotal ? Number(l.lineTotal) : 0),
         0,
       );

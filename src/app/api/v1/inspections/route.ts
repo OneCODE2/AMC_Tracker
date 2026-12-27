@@ -75,15 +75,26 @@ export async function POST(req: Request) {
     });
 
     const createdWorkOrderIds: string[] = [];
+    const hasFailedItems = parsed.data.items.some((i) => i.resultCode === "FAIL");
+    let nextCount = hasFailedItems ? await tx.workOrder.count({ where: { companyId: ctx.companyId } }) : 0;
+    const inspectionItemsData: Array<{
+      inspectionId: string;
+      checklistKey: string;
+      prompt: string;
+      resultCode: "PASS" | "FAIL" | "NA";
+      notes: string | null;
+      generatedWorkOrderId: string | null;
+    }> = [];
+
     for (const item of parsed.data.items) {
       let generatedWorkOrderId: string | null = null;
       if (item.resultCode === "FAIL") {
-        const count = await tx.workOrder.count({ where: { companyId: ctx.companyId } });
+        nextCount += 1;
         const wo = await tx.workOrder.create({
           data: {
             companyId: ctx.companyId,
             warehouseId: wh.id,
-            woNumber: `WO-INSP-${String(count + 1).padStart(4, "0")}-${Date.now().toString().slice(-3)}`,
+            woNumber: `WO-INSP-${String(nextCount).padStart(4, "0")}-${Date.now().toString().slice(-3)}`,
             reportedOn: new Date(`${parsed.data.inspectedOn}T00:00:00.000Z`),
             statusCode: "OPEN",
             billingTypeCode: "COVERED_AMC",
@@ -96,17 +107,17 @@ export async function POST(req: Request) {
         createdWorkOrderIds.push(wo.id);
       }
 
-      await tx.inspectionItem.create({
-        data: {
-          inspectionId: inspection.id,
-          checklistKey: item.checklistKey,
-          prompt: item.prompt,
-          resultCode: item.resultCode,
-          notes: item.notes ?? null,
-          generatedWorkOrderId,
-        },
+      inspectionItemsData.push({
+        inspectionId: inspection.id,
+        checklistKey: item.checklistKey,
+        prompt: item.prompt,
+        resultCode: item.resultCode,
+        notes: item.notes ?? null,
+        generatedWorkOrderId,
       });
     }
+
+    await tx.inspectionItem.createMany({ data: inspectionItemsData });
 
     return { inspection, createdWorkOrderIds };
   });

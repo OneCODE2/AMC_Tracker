@@ -65,19 +65,24 @@ export async function POST(req: Request) {
     return apiError("VALIDATION_ERROR", parsed.error.issues[0]?.message ?? "Invalid work order.", 422);
   }
 
-  const wh = await prisma.warehouse.findFirst({
-    where: { id: parsed.data.warehouseId, companyId: ctx.companyId, deletedAt: null },
-  });
+  const [wh, settings, count] = await Promise.all([
+    prisma.warehouse.findFirst({
+      where: { id: parsed.data.warehouseId, companyId: ctx.companyId, deletedAt: null },
+    }),
+    prisma.companySettings.findUnique({
+      where: { companyId: ctx.companyId },
+      select: { requireApprovalForChargeable: true },
+    }),
+    prisma.workOrder.count({ where: { companyId: ctx.companyId } }),
+  ]);
   if (!wh || !hasPermission(ctx, "work_order.create", { companyId: ctx.companyId, siteId: wh.siteId, warehouseId: wh.id })) {
     return apiError("NOT_FOUND", "Warehouse not found.", 404);
   }
 
-  const settings = await prisma.companySettings.findUnique({ where: { companyId: ctx.companyId } });
   const requiresApproval =
     parsed.data.billingTypeCode === "EXTRA_CHARGEABLE" &&
     (settings?.requireApprovalForChargeable ?? true);
 
-  const count = await prisma.workOrder.count({ where: { companyId: ctx.companyId } });
   const woNumber = `WO-${String(count + 1).padStart(4, "0")}-${Date.now().toString().slice(-4)}`;
 
   const created = await prisma.$transaction(async (tx) => {

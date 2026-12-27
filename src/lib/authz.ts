@@ -184,13 +184,26 @@ export async function getAuthContextFromToken(token: string | undefined | null):
 
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },
-    include: {
+    select: {
+      id: true,
+      email: true,
+      fullName: true,
+      companyId: true,
+      isActive: true,
+      deletedAt: true,
       roleAssignments: {
-        include: {
+        select: {
+          companyId: true,
+          siteId: true,
+          warehouseId: true,
+          categoryId: true,
           role: {
-            include: {
+            select: {
+              code: true,
               rolePermissions: {
-                include: { permission: true },
+                select: {
+                  permission: { select: { code: true } },
+                },
               },
             },
           },

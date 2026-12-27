@@ -34,6 +34,7 @@ export async function POST(req: Request) {
 
   const existing = await prisma.equipmentCategory.findMany({
     where: { companyId: ctx.companyId, deletedAt: null },
+    select: { name: true, code: true },
   });
   if (existing.some((c) => normalizeCatalogName(c.name) === norm || c.code === code)) {
     return apiError("DUPLICATE_CATEGORY", `Category "${parsed.data.name}" already exists.`, 409);

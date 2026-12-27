@@ -30,6 +30,7 @@ export async function GET(req: Request) {
         where: { endDate: null },
         orderBy: { startDate: "desc" },
         take: 1,
+        select: { occupantName: true },
       },
       equipmentLists: {
         where: { status: "PUBLISHED", deletedAt: null },
