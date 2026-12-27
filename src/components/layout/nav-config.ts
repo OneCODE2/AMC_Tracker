@@ -40,11 +40,11 @@ export const APP_NAV_SECTIONS: NavSectionConfig[] = [
     title: "Registers & AMC",
     items: [
       { id: "catalog", label: "Equipment Catalog", href: "/catalog", iconKey: "catalog", permission: "catalog.view" },
-      { id: "assets", label: "Assets", href: "/assets", iconKey: "assets", permission: "asset.view", phaseBadge: "P4" },
-      { id: "schedule", label: "AMC Schedule", href: "/schedule", iconKey: "schedule", permission: "schedule.view", phaseBadge: "P4" },
-      { id: "visits", label: "Visits", href: "/visits", iconKey: "visits", permission: "visit.view", phaseBadge: "P4" },
-      { id: "work-orders", label: "Work Orders", href: "/work-orders", iconKey: "workOrders", permission: "work_order.view", phaseBadge: "P4" },
-      { id: "approvals", label: "Approvals", href: "/approvals", iconKey: "approvals", permission: "work_order.approve", phaseBadge: "P4" },
+      { id: "assets", label: "Assets", href: "/assets", iconKey: "assets", permission: "asset.view" },
+      { id: "schedule", label: "AMC Schedule", href: "/schedule", iconKey: "schedule", permission: "schedule.view" },
+      { id: "visits", label: "Visits", href: "/visits", iconKey: "visits", permission: "visit.view" },
+      { id: "work-orders", label: "Work Orders", href: "/work-orders", iconKey: "workOrders", permission: "work_order.view" },
+      { id: "approvals", label: "Approvals", href: "/approvals", iconKey: "approvals", permission: "work_order.approve" },
     ],
   },
   {
