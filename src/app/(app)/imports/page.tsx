@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Eye, FileSpreadsheet, Play } from "lucide-react";
-import { useState } from "react";
+import { Download, Eye, FileSpreadsheet, Play, Upload, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { Lozenge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -45,9 +45,26 @@ interface ImportJobRow {
 export default function ImportsPage() {
   const qc = useQueryClient();
   const { showToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [preview, setPreview] = useState<PreviewResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleFilePick = (file: File | null) => {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+      setErrorMsg("Please select an .xlsx Excel workbook.");
+      return;
+    }
+    setErrorMsg(null);
+    setSelectedFile(file);
+  };
+
+  const clearSelectedFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const jobsQuery = useQuery({
     queryKey: ["import-jobs"],
@@ -112,11 +129,77 @@ export default function ImportsPage() {
         </div>
 
         <input
+          ref={fileInputRef}
+          id="oclp-workbook-file"
           type="file"
           accept=".xlsx"
-          onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-          className="block text-[13px] text-ds-text"
+          onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
+          className="sr-only"
         />
+
+        {selectedFile ? (
+          <div className="flex flex-wrap items-center justify-between gap-ds-space-150 rounded-ds-border-radius-200 border border-ds-border bg-ds-surface-sunken px-ds-space-200 py-ds-space-150">
+            <div className="flex items-center gap-ds-space-150 min-w-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ds-border-radius-100 bg-ds-surface border border-ds-border text-ds-icon-brand">
+                <FileSpreadsheet className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold text-ds-text">{selectedFile.name}</p>
+                <p className="text-[12px] text-ds-text-subtle">{formatFileSize(selectedFile.size)} · Excel Workbook (.xlsx)</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-ds-space-100">
+              <Button onClick={() => fileInputRef.current?.click()}>Change File</Button>
+              <button
+                type="button"
+                onClick={clearSelectedFile}
+                aria-label="Remove selected file"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-ds-border-radius-100 text-ds-text-subtle transition-colors hover:bg-ds-surface hover:text-ds-text"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              handleFilePick(e.dataTransfer.files?.[0] ?? null);
+            }}
+            className={`group flex cursor-pointer flex-col items-center justify-center gap-ds-space-100 rounded-ds-border-radius-200 border-2 border-dashed px-ds-space-250 py-ds-space-300 text-center transition-colors ${
+              isDragging
+                ? "border-ds-border-selected bg-ds-background-selected/40"
+                : "border-ds-border bg-ds-surface-sunken/50 hover:border-ds-border-selected hover:bg-ds-surface-sunken"
+            }`}
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-ds-border bg-ds-surface text-ds-icon-brand shadow-xs transition-transform group-hover:scale-105">
+              <Upload className="h-5 w-5" />
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-[13px] font-medium text-ds-text">
+                <span className="text-ds-link underline-offset-2 group-hover:underline">Choose a workbook</span> or drag and drop
+              </p>
+              <p className="text-[12px] text-ds-text-subtle">
+                Accepts <code>.xlsx</code> files only · Leave empty to use <code>docs/source/AMC_Tracker_OCLP.xlsx</code>
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-ds-space-100">
           <Button
@@ -206,4 +289,10 @@ function Stat({ label, value }: { label: string; value: string | number }) {
       <p className="text-[15px] font-bold text-ds-text tabular-nums">{value}</p>
     </div>
   );
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }

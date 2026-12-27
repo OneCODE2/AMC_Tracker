@@ -6,6 +6,8 @@ import { apiError, requireAuth } from "@/lib/api";
 import { applyOclpImport } from "@/modules/imports/oclp-importer";
 import { parseOclpWorkbookBuffer } from "@/modules/imports/oclp-parser";
 
+export const maxDuration = 300;
+
 export async function GET() {
   const { ctx, error } = await requireAuth("import.run");
   if (error) return error;
