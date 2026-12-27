@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Lozenge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import { formatVersionStatus } from "@/lib/display-labels";
 import { SectionMessage } from "@/components/ui/section-message";
 import {
   ServiceStatusBadge,
@@ -234,7 +235,7 @@ export default function WarehouseDetailPage() {
             <div className="flex items-center gap-ds-space-100">
               {active && (
                 <Lozenge appearance={active.status === "PUBLISHED" ? "success" : active.status === "DRAFT" ? "moved" : "default"}>
-                  {`v${active.versionNo} · ${active.status}`}
+                  {`v${active.versionNo} · ${formatVersionStatus(active.status)}`}
                 </Lozenge>
               )}
               <select
@@ -245,7 +246,7 @@ export default function WarehouseDetailPage() {
                 <option value="">Latest version</option>
                 {data.versions.map((v) => (
                   <option key={v.id} value={String(v.versionNo)}>
-                    v{v.versionNo} ({v.status})
+                    v{v.versionNo} ({formatVersionStatus(v.status)})
                   </option>
                 ))}
               </select>
@@ -285,7 +286,7 @@ export default function WarehouseDetailPage() {
                         <td className="px-ds-space-200 py-ds-space-100">
                           <div className="flex items-center gap-ds-space-075">
                             <span className="font-medium text-ds-text">{line.typeName}</span>
-                            {line.isLocal && <Lozenge appearance="moved">LOCAL</Lozenge>}
+                            {line.isLocal && <Lozenge appearance="moved">Local</Lozenge>}
                           </div>
                           <span className="text-[11px] text-ds-text-subtlest">{line.categoryName}</span>
                         </td>
@@ -295,10 +296,10 @@ export default function WarehouseDetailPage() {
                             onChange={(e) => updateLine(idx, { presence: e.target.value as Presence })}
                             className="h-8 rounded-ds-border-radius-100 border border-ds-border-input bg-ds-background-input px-ds-space-075 text-[12px] text-ds-text"
                           >
-                            <option value="PRESENT">PRESENT (qty &gt; 0)</option>
-                            <option value="NONE">NONE (qty = 0)</option>
-                            <option value="EXCLUDED_PRIVATE">EXCLUDED_PRIVATE (Private Individual)</option>
-                            <option value="NOT_SURVEYED">NOT_SURVEYED (blank)</option>
+                            <option value="PRESENT">Present (qty &gt; 0)</option>
+                            <option value="NONE">None (qty = 0)</option>
+                            <option value="EXCLUDED_PRIVATE">Excluded (Private Individual)</option>
+                            <option value="NOT_SURVEYED">Not Surveyed (blank)</option>
                           </select>
                         </td>
                         <td className="px-ds-space-200 py-ds-space-100">
@@ -405,7 +406,7 @@ export default function WarehouseDetailPage() {
                     </span>
                     <div className="flex items-center gap-1.5">
                       {item.serviceStatus !== "NOT_SET" && <ServiceStatusBadge status={item.serviceStatus} />}
-                      <Lozenge appearance="success">{`QTY: ${item.quantity}`}</Lozenge>
+                      <Lozenge appearance="success">{`Qty: ${item.quantity}`}</Lozenge>
                     </div>
                   </li>
                 ))}

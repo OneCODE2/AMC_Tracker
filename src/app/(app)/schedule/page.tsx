@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Lozenge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
+import { formatScheduleSlotStatus } from "@/lib/display-labels";
 
 interface ScheduleSlot {
   id: string;
@@ -123,10 +124,10 @@ export default function ScheduleBoardPage() {
                             }
                           >
                             {slot.statusCode === "DONE" && slot.importedUnverified
-                              ? "DONE*"
+                              ? "Done*"
                               : slot.statusCode === "SCHEDULED"
-                                ? "SCHED"
-                                : slot.statusCode}
+                                ? "Sched"
+                                : formatScheduleSlotStatus(slot.statusCode)}
                           </Lozenge>
                         </Link>
                       </td>

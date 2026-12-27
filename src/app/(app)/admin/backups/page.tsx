@@ -5,6 +5,7 @@ import { DatabaseBackup, ExternalLink } from "lucide-react";
 import { Lozenge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
+import { formatBackupStatus } from "@/lib/display-labels";
 
 interface BackupRunRow {
   id: string;
@@ -83,7 +84,7 @@ export default function BackupStatusPage() {
                   <td className="px-ds-space-200 py-ds-space-150 font-mono text-[12px]">{r.backupType}</td>
                   <td className="px-ds-space-200 py-ds-space-150">
                     <Lozenge appearance={r.status === "SUCCESS" ? "success" : r.status === "FAILED" ? "removed" : "moved"}>
-                      {r.status}
+                      {formatBackupStatus(r.status)}
                     </Lozenge>
                   </td>
                   <td className="px-ds-space-200 py-ds-space-150">

@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
+import { formatVisitStatus } from "@/lib/display-labels";
 
 interface VisitRow {
   id: string;
@@ -168,7 +169,7 @@ function VisitsInner() {
                 <td className="px-ds-space-200 py-ds-space-150">{v.rawTechnicianName ?? "—"}</td>
                 <td className="px-ds-space-200 py-ds-space-150">{v.scheduleSlot ? `M${v.scheduleSlot.monthNo}` : "Ad-hoc"}</td>
                 <td className="px-ds-space-200 py-ds-space-150">
-                  <Lozenge appearance={v.statusCode === "SUBMITTED" ? "success" : "moved"}>{v.statusCode}</Lozenge>
+                  <Lozenge appearance={v.statusCode === "SUBMITTED" ? "success" : "moved"}>{formatVisitStatus(v.statusCode)}</Lozenge>
                 </td>
                 <td className="px-ds-space-200 py-ds-space-150">
                   {v.statusCode === "DRAFT" && (

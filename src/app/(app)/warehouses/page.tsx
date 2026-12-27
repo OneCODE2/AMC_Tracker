@@ -8,6 +8,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { WarehouseServiceSummaryBadges } from "@/components/ui/service-status-badge";
+import { formatWarehouseStatus } from "@/lib/display-labels";
 import { TextField } from "@/components/ui/text-field";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -75,8 +76,10 @@ export default function WarehousesPage() {
         header: "Status",
         cell: ({ row }) => (
           <div className="flex flex-wrap items-center gap-ds-space-050">
-            <Lozenge appearance="success">{row.original.statusCode}</Lozenge>
-            {row.original.isDemo && <Lozenge appearance="moved">DEMO</Lozenge>}
+            <Lozenge appearance={row.original.statusCode === "ACTIVE" ? "success" : "default"}>
+              {formatWarehouseStatus(row.original.statusCode)}
+            </Lozenge>
+            {row.original.isDemo && <Lozenge appearance="moved">Demo</Lozenge>}
             {row.original.serviceSummary && (
               <WarehouseServiceSummaryBadges
                 setOkCount={row.original.serviceSummary.setOkCount}

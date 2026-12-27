@@ -144,9 +144,9 @@ export default function CatalogPage() {
         header: "Scope",
         cell: ({ row }) =>
           row.original.ownerWarehouse ? (
-            <Lozenge appearance="moved">{`LOCAL: ${row.original.ownerWarehouse.code}`}</Lozenge>
+            <Lozenge appearance="moved">{`Local: ${row.original.ownerWarehouse.code}`}</Lozenge>
           ) : (
-            <Lozenge appearance="inprogress">GLOBAL</Lozenge>
+            <Lozenge appearance="inprogress">Global</Lozenge>
           ),
       },
       {
@@ -154,7 +154,7 @@ export default function CatalogPage() {
         header: "Tracked Asset",
         cell: ({ row }) =>
           row.original.isTrackableAsset ? (
-            <Lozenge appearance="success">SERIALIZED</Lozenge>
+            <Lozenge appearance="success">Serialized</Lozenge>
           ) : (
             <span className="text-ds-text-subtlest">Counted</span>
           ),

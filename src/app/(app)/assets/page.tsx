@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
+import { humanizeCode } from "@/lib/display-labels";
 
 interface AssetRow {
   id: string;
@@ -161,7 +162,7 @@ export default function AssetsPage() {
                   <div className="flex flex-wrap gap-1">
                     {a.servedByLinks.map((s) => (
                       <Lozenge key={s.warehouse.id} appearance={s.isHome ? "inprogress" : "default"}>
-                        {s.isHome ? `${s.warehouse.code} (HOME)` : `${s.warehouse.code} (SHARED)`}
+                        {s.isHome ? `${s.warehouse.code} · Home` : `${s.warehouse.code} · Shared`}
                       </Lozenge>
                     ))}
                   </div>
@@ -180,7 +181,7 @@ export default function AssetsPage() {
                           : "default"
                     }
                   >
-                    {a.sharingVerificationStatus}
+                    {humanizeCode(a.sharingVerificationStatus)}
                   </Lozenge>
                 </td>
                 <td className="px-ds-space-200 py-ds-space-150">

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { formatVersionStatus } from "@/lib/display-labels";
 
 interface PrintPayload {
   warehouse: { id: string; code: string; displayName: string };
@@ -61,7 +62,7 @@ export default function PrintableWarehouseRegisterPage() {
               <p className="text-sm">Fire Protection Equipment Register — <strong>{data.warehouse.code}</strong> ({data.warehouse.displayName})</p>
             </div>
             <div className="text-right text-xs">
-              <div>Version: <strong>v{data.activeVersion?.versionNo ?? "—"} ({data.activeVersion?.status ?? "—"})</strong></div>
+              <div>Version: <strong>v{data.activeVersion?.versionNo ?? "—"} ({formatVersionStatus(data.activeVersion?.status)})</strong></div>
               <div>Total Present Items: <strong>{totalPresent}</strong></div>
               <div>Printed: {new Date().toLocaleDateString()}</div>
             </div>

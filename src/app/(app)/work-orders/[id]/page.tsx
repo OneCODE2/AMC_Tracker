@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
+import { formatBillingType, formatVisitStatus, formatWorkOrderStatus } from "@/lib/display-labels";
 
 interface WoDetailPayload {
   data: {
@@ -160,10 +161,10 @@ export default function WorkOrderDetailPage() {
         <>
           <div className="flex flex-wrap gap-ds-space-100">
             <Lozenge appearance={wo.billingTypeCode === "EXTRA_CHARGEABLE" ? "moved" : "success"}>
-              {wo.billingTypeCode}
+              {formatBillingType(wo.billingTypeCode)}
             </Lozenge>
-            <Lozenge appearance={wo.statusCode === "REJECTED" ? "removed" : "inprogress"}>{wo.statusCode}</Lozenge>
-            {wo.isUrgent && <Lozenge appearance="removed">URGENT</Lozenge>}
+            <Lozenge appearance={wo.statusCode === "REJECTED" ? "removed" : "inprogress"}>{formatWorkOrderStatus(wo.statusCode)}</Lozenge>
+            {wo.isUrgent && <Lozenge appearance="removed">Urgent</Lozenge>}
             {wo.approvedBy && <Lozenge appearance="success">{`Approved by ${wo.approvedBy.fullName}`}</Lozenge>}
           </div>
 
@@ -187,7 +188,7 @@ export default function WorkOrderDetailPage() {
                       <td className="py-2 tabular-nums">{l.quantity ?? "—"}</td>
                       {meta?.canViewPrices && (
                         <td className="py-2 text-right tabular-nums">
-                          {l.unitPrice !== null ? l.unitPrice.toFixed(2) : <Lozenge appearance="moved">MISSING</Lozenge>}
+                          {l.unitPrice !== null ? l.unitPrice.toFixed(2) : <Lozenge appearance="moved">Price Pending</Lozenge>}
                         </td>
                       )}
                       {meta?.canViewPrices && (
@@ -219,7 +220,7 @@ export default function WorkOrderDetailPage() {
                     <li key={v.visit.id} className="py-1.5 flex items-center justify-between">
                       <span>{v.visit.visitDate.slice(0, 10)} · {v.visit.rawTechnicianName ?? "Unassigned"}</span>
                       <Lozenge appearance={v.visit.statusCode === "SUBMITTED" ? "success" : "default"}>
-                        {v.visit.statusCode}
+                        {formatVisitStatus(v.visit.statusCode)}
                       </Lozenge>
                     </li>
                   ))}

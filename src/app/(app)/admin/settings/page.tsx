@@ -110,7 +110,7 @@ export default function SettingsPage() {
           <span>
             <strong>Allow urgent safety repairs before approval</strong>
             <span className="block text-[12px] text-ds-text-subtle">
-              Allows urgent faults to move to REPAIRED_PENDING_APPROVAL before commercial sign-off.
+              Allows urgent faults to move to &ldquo;Repaired (Pending Approval)&rdquo; before commercial sign-off.
             </span>
           </span>
         </label>

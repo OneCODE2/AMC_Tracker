@@ -8,6 +8,7 @@ import { Lozenge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
+import { formatRoleCode } from "@/lib/display-labels";
 
 interface UserRow {
   id: string;
@@ -56,7 +57,7 @@ export default function AdminUsersPage() {
           <div className="flex flex-wrap gap-ds-space-050">
             {row.original.roleAssignments.map((ra) => (
               <Lozenge key={ra.id} appearance="inprogress">
-                {`${ra.role.code}${ra.warehouse ? ` @ ${ra.warehouse.code}` : ra.site ? ` @ ${ra.site.code}` : " (Company)"}`}
+                {`${formatRoleCode(ra.role.code)}${ra.warehouse ? ` · ${ra.warehouse.code}` : ra.site ? ` · ${ra.site.code}` : " · Company-Wide"}`}
               </Lozenge>
             ))}
           </div>
@@ -70,7 +71,7 @@ export default function AdminUsersPage() {
             <Lozenge appearance={row.original.isActive ? "success" : "removed"}>
               {row.original.isActive ? "ACTIVE" : "INACTIVE"}
             </Lozenge>
-            {row.original.isDemo && <Lozenge appearance="moved">DEMO</Lozenge>}
+            {row.original.isDemo && <Lozenge appearance="moved">Demo</Lozenge>}
           </div>
         ),
       },

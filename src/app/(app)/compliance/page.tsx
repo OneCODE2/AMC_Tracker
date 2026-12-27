@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
+import { formatComplianceStatus } from "@/lib/display-labels";
 
 interface ComplianceRule {
   id: string;
@@ -177,12 +178,12 @@ export default function CompliancePage() {
                   <td className="px-ds-space-200 py-ds-space-150 font-medium text-ds-text">
                     <div>{item.title}</div>
                     {item.verificationStatus === "UNCONFIRMED" && (
-                      <Lozenge appearance="moved" className="mt-1">UNCONFIRMED</Lozenge>
+                      <Lozenge appearance="moved" className="mt-1">Unconfirmed</Lozenge>
                     )}
                   </td>
                   <td className="px-ds-space-200 py-ds-space-150 text-[12px]">{item.complianceTypeCode}</td>
                   <td className="px-ds-space-200 py-ds-space-150 font-mono text-[12px]">
-                    {item.warehouse?.code ?? "SITE-WIDE"}
+                    {item.warehouse?.code ?? "Site-Wide"}
                   </td>
                   <td className="px-ds-space-200 py-ds-space-150 tabular-nums">
                     {item.dueDate.slice(0, 10)}
@@ -202,7 +203,7 @@ export default function CompliancePage() {
                               : "default"
                       }
                     >
-                      {item.derivedStatus}
+                      {formatComplianceStatus(item.derivedStatus)}
                     </Lozenge>
                   </td>
                   <td className="px-ds-space-200 py-ds-space-150">

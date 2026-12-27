@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { useToast } from "@/components/ui/toast";
+import { formatImportStatus } from "@/lib/display-labels";
 
 interface ImportSummary {
   warehouseCount: number;
@@ -175,7 +176,9 @@ export default function ImportsPage() {
                   <td className="px-ds-space-200 py-ds-space-150 tabular-nums">{job._count.errors}</td>
                   <td className="px-ds-space-200 py-ds-space-150 tabular-nums">{job._count.quarantine}</td>
                   <td className="px-ds-space-200 py-ds-space-150">
-                    <Lozenge appearance="success">{job.status}</Lozenge>
+                    <Lozenge appearance={job.status === "FAILED" ? "removed" : job.status === "APPLIED" ? "success" : "inprogress"}>
+                      {formatImportStatus(job.status)}
+                    </Lozenge>
                   </td>
                   <td className="px-ds-space-200 py-ds-space-150">
                     <a

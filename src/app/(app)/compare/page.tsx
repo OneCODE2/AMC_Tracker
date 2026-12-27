@@ -144,13 +144,13 @@ export default function CompareWarehousesPage() {
         <div className="space-y-ds-space-100">
           <div className="flex flex-wrap items-center gap-ds-space-150 text-[12px] text-ds-text-subtle">
             <span className="inline-flex items-center gap-1.5">
-              <Lozenge appearance="success">SET / OK</Lozenge> Frequency set &amp; not yet due
+              <Lozenge appearance="success">Set / OK</Lozenge> Frequency set &amp; not yet due
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Lozenge appearance="removed">DUE</Lozenge> Service due or overdue
+              <Lozenge appearance="removed">Due</Lozenge> Service due or overdue
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Lozenge appearance="default">UNSET</Lozenge> No frequency configured
+              <Lozenge appearance="default">Not Set</Lozenge> No frequency configured
             </span>
           </div>
 
@@ -242,9 +242,9 @@ export default function CompareWarehousesPage() {
                           ) : cell.presence === "NONE" ? (
                             <Lozenge appearance="default">0</Lozenge>
                           ) : cell.presence === "EXCLUDED_PRIVATE" ? (
-                            <Lozenge appearance="moved">EXCLUDED</Lozenge>
+                            <Lozenge appearance="moved">Excluded</Lozenge>
                           ) : (
-                            <Lozenge appearance="default">UNSURVEYED</Lozenge>
+                            <Lozenge appearance="default">Not Surveyed</Lozenge>
                           )}
                         </td>
                       );

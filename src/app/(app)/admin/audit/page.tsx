@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Lozenge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { TextField } from "@/components/ui/text-field";
+import { formatAuditAction, formatEntityType } from "@/lib/display-labels";
 
 interface AuditRow {
   id: string;
@@ -83,11 +84,11 @@ export default function AuditLogPage() {
                     {new Date(l.createdAt).toLocaleString()}
                   </td>
                   <td className="px-ds-space-200 py-ds-space-100">{l.actor?.email ?? "system"}</td>
-                  <td className="px-ds-space-200 py-ds-space-100 font-mono">{l.warehouse?.code ?? "COMPANY"}</td>
-                  <td className="px-ds-space-200 py-ds-space-100">
-                    <Lozenge appearance="inprogress">{l.action}</Lozenge>
+                  <td className="px-ds-space-200 py-ds-space-100 font-mono">{l.warehouse?.code ?? "Company-Wide"}</td>
+                  <td className="px-ds-space-200 py-ds-space-100" title={l.action}>
+                    <Lozenge appearance="inprogress">{formatAuditAction(l.action)}</Lozenge>
                   </td>
-                  <td className="px-ds-space-200 py-ds-space-100 font-mono text-ds-text-subtle">{l.entityType}</td>
+                  <td className="px-ds-space-200 py-ds-space-100 text-ds-text-subtle" title={l.entityType}>{formatEntityType(l.entityType)}</td>
                   <td className="px-ds-space-200 py-ds-space-100 max-w-xs truncate font-mono text-[11px] text-ds-text-subtlest">
                     {JSON.stringify(l.newValue ?? {})}
                   </td>

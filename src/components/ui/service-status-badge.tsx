@@ -21,8 +21,8 @@ export function ServiceStatusBadge({
   label?: string;
 }) {
   if (status === "OK") return <Lozenge appearance="success">{label ?? "OK"}</Lozenge>;
-  if (status === "DUE") return <Lozenge appearance="removed">{label ?? "DUE"}</Lozenge>;
-  return <Lozenge appearance="default">{label ?? "UNSET"}</Lozenge>;
+  if (status === "DUE") return <Lozenge appearance="removed">{label ?? "Due"}</Lozenge>;
+  return <Lozenge appearance="default">{label ?? "Not Set"}</Lozenge>;
 }
 
 export function WarehouseServiceSummaryBadges({
@@ -36,7 +36,7 @@ export function WarehouseServiceSummaryBadges({
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {setOkCount > 0 && <Lozenge appearance="success">{`${setOkCount} OK`}</Lozenge>}
-      {dueCount > 0 && <Lozenge appearance="removed">{`${dueCount} DUE`}</Lozenge>}
+      {dueCount > 0 && <Lozenge appearance="removed">{`${dueCount} Due`}</Lozenge>}
     </span>
   );
 }

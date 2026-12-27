@@ -10,6 +10,7 @@ import { Modal } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionMessage } from "@/components/ui/section-message";
 import { TextField } from "@/components/ui/text-field";
+import { formatBillingType, formatWorkOrderStatus } from "@/lib/display-labels";
 import { useToast } from "@/components/ui/toast";
 
 interface WorkOrderRow {
@@ -139,19 +140,19 @@ export default function WorkOrdersPage() {
                 <td className="px-ds-space-200 py-ds-space-150">
                   <div className="font-medium text-ds-text flex flex-wrap items-center gap-1">
                     <span>{wo.equipmentType?.name ?? "Unspecified"}</span>
-                    {wo.unregisteredOrExcluded && <Lozenge appearance="moved">FLAG</Lozenge>}
-                    {wo.isUrgent && <Lozenge appearance="removed">URGENT</Lozenge>}
+                    {wo.unregisteredOrExcluded && <Lozenge appearance="moved">Needs Review</Lozenge>}
+                    {wo.isUrgent && <Lozenge appearance="removed">Urgent</Lozenge>}
                   </div>
                   <div className="text-[12px] text-ds-text-subtle">{wo.problemText ?? wo.actionText ?? "—"}</div>
                 </td>
                 <td className="px-ds-space-200 py-ds-space-150">
                   <Lozenge appearance={wo.billingTypeCode === "EXTRA_CHARGEABLE" ? "moved" : "success"}>
-                    {wo.billingTypeCode === "EXTRA_CHARGEABLE" ? "CHARGEABLE" : "COVERED"}
+                    {formatBillingType(wo.billingTypeCode)}
                   </Lozenge>
                 </td>
                 <td className="px-ds-space-200 py-ds-space-150">
                   <Lozenge appearance={wo.statusCode === "VERIFIED" || wo.statusCode === "DONE" ? "success" : wo.statusCode === "REJECTED" ? "removed" : "inprogress"}>
-                    {wo.statusCode}
+                    {formatWorkOrderStatus(wo.statusCode)}
                   </Lozenge>
                 </td>
                 <td className="px-ds-space-200 py-ds-space-150 tabular-nums">{wo.visits.length}</td>
