@@ -117,7 +117,7 @@ export const DEFAULT_ROLES = [
   {
     code: "INSPECTOR_TECHNICIAN",
     name: "Inspector / Technician",
-    description: "Default mapping for APEX technicians & vendor supervisors (assign work_order.manage for supervisors).",
+    description: "Default mapping for field technicians & vendor supervisors (assign work_order.manage for supervisors).",
     permissions: [
       "org.view",
       "catalog.view",

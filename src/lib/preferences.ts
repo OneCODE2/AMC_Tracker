@@ -15,4 +15,4 @@ export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   isDesktopSidebarCollapsed: false,
 };
 
-export const UI_PREFERENCES_STORAGE_KEY = "oclp_ui_preferences";
+export const UI_PREFERENCES_STORAGE_KEY = "amc_ui_preferences";

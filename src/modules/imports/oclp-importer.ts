@@ -164,6 +164,17 @@ export async function applyOclpImport(
         severity: string;
         message: string;
       }> = [];
+      const errorRecords: Array<{
+        importJobId: string;
+        sheetName: string;
+        rowNumber: number;
+        columnName: string;
+        rawValue: string;
+        severity: string;
+        errorCode: string;
+        reason: string;
+        suggestedFix: string;
+      }> = [];
 
       for (const wh of parsed.warehouses) {
         const warehouse = await tx.warehouse.upsert({
@@ -476,33 +487,29 @@ export async function applyOclpImport(
         }
 
         if (!entry.technicianName) {
-          await tx.importRowError.create({
-            data: {
-              importJobId: importJob.id,
-              sheetName: "Daily Visit and Issue Log",
-              rowNumber: entry.rowNumber,
-              columnName: "Technician",
-              rawValue: "",
-              severity: "WARNING",
-              errorCode: "MISSING_TECHNICIAN",
-              reason: `Sr. ${entry.srNo} (${entry.warehouseCode}) has no technician recorded.`,
-              suggestedFix: "Assign the technician who performed the visit.",
-            },
+          errorRecords.push({
+            importJobId: importJob.id,
+            sheetName: "Daily Visit and Issue Log",
+            rowNumber: entry.rowNumber,
+            columnName: "Technician",
+            rawValue: "",
+            severity: "WARNING",
+            errorCode: "MISSING_TECHNICIAN",
+            reason: `Sr. ${entry.srNo} (${entry.warehouseCode}) has no technician recorded.`,
+            suggestedFix: "Assign the technician who performed the visit.",
           });
         }
         if (entry.billingTypeCode === "EXTRA_CHARGEABLE") {
-          await tx.importRowError.create({
-            data: {
-              importJobId: importJob.id,
-              sheetName: "Daily Visit and Issue Log",
-              rowNumber: entry.rowNumber,
-              columnName: "Unit Price (INR)",
-              rawValue: "",
-              severity: "WARNING",
-              errorCode: "MISSING_PRICE",
-              reason: `Sr. ${entry.srNo} is Extra Chargeable with blank qty and unit price.`,
-              suggestedFix: "Enter qty and approved unit price before approving.",
-            },
+          errorRecords.push({
+            importJobId: importJob.id,
+            sheetName: "Daily Visit and Issue Log",
+            rowNumber: entry.rowNumber,
+            columnName: "Unit Price (INR)",
+            rawValue: "",
+            severity: "WARNING",
+            errorCode: "MISSING_PRICE",
+            reason: `Sr. ${entry.srNo} is Extra Chargeable with blank qty and unit price.`,
+            suggestedFix: "Enter qty and approved unit price before approving.",
           });
         }
         if (eqCode === "DETECTION_SYSTEM" && (entry.warehouseCode === "WH-03" || entry.warehouseCode === "WH-05")) {
@@ -536,20 +543,22 @@ export async function applyOclpImport(
       // 10. Report Spare Parts sheet gaps (0 items imported!)
       for (const notice of parsed.sparePartNotices) {
         if (notice.status === "PARTIAL_NO_PRICE") {
-          await tx.importRowError.create({
-            data: {
-              importJobId: importJob.id,
-              sheetName: "Spare Parts and Price List",
-              rowNumber: notice.rowNumber,
-              columnName: "Spare Part/ Service Description",
-              rawValue: notice.billingType,
-              severity: "WARNING",
-              errorCode: "SPARE_PART_INCOMPLETE",
-              reason: `Row Sr. ${notice.srNo} has billing type "${notice.billingType}" only; no description, unit, or price. Not imported.`,
-              suggestedFix: "Obtain full rate card from APEX Fire Pro-Tech.",
-            },
+          errorRecords.push({
+            importJobId: importJob.id,
+            sheetName: "Spare Parts and Price List",
+            rowNumber: notice.rowNumber,
+            columnName: "Spare Part/ Service Description",
+            rawValue: notice.billingType,
+            severity: "WARNING",
+            errorCode: "SPARE_PART_INCOMPLETE",
+            reason: `Row Sr. ${notice.srNo} has billing type "${notice.billingType}" only; no description, unit, or price. Not imported.`,
+            suggestedFix: "Obtain full rate card from APEX Fire Pro-Tech.",
           });
         }
+      }
+
+      if (errorRecords.length > 0) {
+        await tx.importRowError.createMany({ data: errorRecords });
       }
 
       // 11. Idempotent DataQualityFlag insertion (deduplicated by companyId + flagCode + entityId)
@@ -584,7 +593,7 @@ export async function applyOclpImport(
         flagsCreated: flagRecords.length,
       };
     },
-    { timeout: 60_000 },
+    { maxWait: 20_000, timeout: 300_000 },
   );
 }
 

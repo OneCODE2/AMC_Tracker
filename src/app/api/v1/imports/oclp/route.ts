@@ -2,16 +2,15 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
 import { applyOclpImport } from "@/modules/imports/oclp-importer";
 import { parseOclpWorkbookBuffer } from "@/modules/imports/oclp-parser";
 
+export const maxDuration = 300;
+
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "import.run", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission import.run required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("import.run");
+  if (error) return error;
 
   const jobs = await prisma.importJob.findMany({
     where: { companyId: ctx.companyId },
@@ -27,11 +26,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "import.run", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission import.run required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("import.run");
+  if (error) return error;
 
   const contentType = req.headers.get("content-type") ?? "";
   let mode: "preview" | "apply" = "preview";
@@ -90,9 +86,6 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: { code: "IMPORT_FAILED", message: err instanceof Error ? err.message : "Failed to parse workbook." } },
-      { status: 400 },
-    );
+    return apiError("IMPORT_FAILED", err instanceof Error ? err.message : "Failed to parse workbook.", 400);
   }
 }

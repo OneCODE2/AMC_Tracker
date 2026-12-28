@@ -130,10 +130,7 @@ export default function CatalogPage() {
         accessorKey: "name",
         header: "Equipment Type",
         cell: ({ row }) => (
-          <div>
-            <p className="font-medium text-ds-text">{row.original.name}</p>
-            <p className="text-[11px] font-mono text-ds-text-subtlest">{row.original.code}</p>
-          </div>
+          <p className="font-medium text-ds-text">{row.original.name}</p>
         ),
       },
       { accessorFn: (r) => r.category.name, id: "category", header: "Category" },
@@ -147,9 +144,9 @@ export default function CatalogPage() {
         header: "Scope",
         cell: ({ row }) =>
           row.original.ownerWarehouse ? (
-            <Lozenge appearance="moved">{`LOCAL: ${row.original.ownerWarehouse.code}`}</Lozenge>
+            <Lozenge appearance="moved">{`Local: ${row.original.ownerWarehouse.code}`}</Lozenge>
           ) : (
-            <Lozenge appearance="inprogress">GLOBAL</Lozenge>
+            <Lozenge appearance="inprogress">Global</Lozenge>
           ),
       },
       {
@@ -157,7 +154,7 @@ export default function CatalogPage() {
         header: "Tracked Asset",
         cell: ({ row }) =>
           row.original.isTrackableAsset ? (
-            <Lozenge appearance="success">SERIALIZED</Lozenge>
+            <Lozenge appearance="success">Serialized</Lozenge>
           ) : (
             <span className="text-ds-text-subtlest">Counted</span>
           ),
@@ -204,10 +201,9 @@ export default function CatalogPage() {
         {(catsQuery.data ?? []).map((c) => (
           <div
             key={c.id}
-            className="inline-flex items-center gap-ds-space-075 rounded-ds-border-radius-200 border border-ds-border bg-ds-surface px-ds-space-150 py-ds-space-075 text-[13px] shadow-[var(--token--ds-shadow-raised)]"
+            className="inline-flex items-center rounded-ds-border-radius-200 border border-ds-border bg-ds-surface px-ds-space-150 py-ds-space-075 text-[13px] shadow-[var(--token--ds-shadow-raised)]"
           >
             <span className="font-semibold text-ds-text">{c.name}</span>
-            <span className="text-[11px] font-mono text-ds-text-subtlest">{c.code}</span>
           </div>
         ))}
       </div>
@@ -216,7 +212,7 @@ export default function CatalogPage() {
         columns={columns}
         data={typesQuery.data ?? []}
         emptyTitle={typesQuery.isLoading ? "Loading catalog..." : "No equipment types yet"}
-        emptyDescription="Import the OCLP workbook or add a type directly."
+        emptyDescription="Add an equipment type directly or import from a workbook."
       />
 
       <Modal open={catOpen} onClose={() => setCatOpen(false)} title="Add Equipment Category" size="sm">

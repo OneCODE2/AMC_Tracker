@@ -3,6 +3,74 @@ import { z } from "zod";
 export const PRESENCE_VALUES = ["PRESENT", "NONE", "EXCLUDED_PRIVATE", "NOT_SURVEYED"] as const;
 export type PresenceStatus = (typeof PRESENCE_VALUES)[number];
 
+export const SERVICE_FREQUENCIES = [
+  { code: "MONTHLY", label: "Monthly", days: 30 },
+  { code: "QUARTERLY", label: "Quarterly", days: 90 },
+  { code: "HALF_YEARLY", label: "Half Yearly", days: 180 },
+  { code: "YEARLY", label: "Yearly", days: 365 },
+] as const;
+
+export type ServiceFrequency = (typeof SERVICE_FREQUENCIES)[number];
+export type ServiceStatus = "NOT_SET" | "OK" | "DUE";
+
+const ALLOWED_INTERVAL_DAYS = new Set<number>(SERVICE_FREQUENCIES.map((f) => f.days));
+
+export const serviceFrequencyInputSchema = z.object({
+  equipmentTypeId: z.string().uuid(),
+  intervalDays: z
+    .number()
+    .int()
+    .refine((d) => ALLOWED_INTERVAL_DAYS.has(d), "Frequency must be Monthly (30), Quarterly (90), Half Yearly (180), or Yearly (365).")
+    .nullable(),
+});
+
+export function getServiceFrequency(days: number | null | undefined): ServiceFrequency | null {
+  if (days === null || days === undefined) return null;
+  return SERVICE_FREQUENCIES.find((f) => f.days === days) ?? null;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Pure helper: derive service status for a warehouse × equipment type cell.
+ * - Unset frequency -> NOT_SET (neutral)
+ * - Anchor date is the latest real service date, or `configuredAt` when none is recorded yet
+ *   (so setting a frequency turns Green immediately and turns Red once the interval elapses).
+ */
+export function evaluateServiceStatus(params: {
+  intervalDays: number | null | undefined;
+  lastServicedOn: Date | null;
+  configuredAt: Date;
+  now?: Date;
+}): {
+  status: ServiceStatus;
+  nextDueDate: string | null;
+  dueBasis: "LAST_SERVICE" | "CONFIGURED_AT" | null;
+  daysRemaining: number | null;
+} {
+  if (!params.intervalDays) {
+    return { status: "NOT_SET", nextDueDate: null, dueBasis: null, daysRemaining: null };
+  }
+  const nowMs = (params.now ?? new Date()).getTime();
+  const anchor = params.lastServicedOn ?? params.configuredAt;
+  const dueBasis = params.lastServicedOn ? "LAST_SERVICE" : "CONFIGURED_AT";
+  const anchorUtcDay = Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), anchor.getUTCDate());
+  const dueMs = anchorUtcDay + params.intervalDays * DAY_MS;
+  const nowUtcDay = Date.UTC(
+    new Date(nowMs).getUTCFullYear(),
+    new Date(nowMs).getUTCMonth(),
+    new Date(nowMs).getUTCDate(),
+  );
+  const daysRemaining = Math.round((dueMs - nowUtcDay) / DAY_MS);
+
+  return {
+    status: daysRemaining <= 0 ? "DUE" : "OK",
+    nextDueDate: new Date(dueMs).toISOString().slice(0, 10),
+    dueBasis,
+    daysRemaining,
+  };
+}
+
 export const equipmentLineInputSchema = z
   .object({
     equipmentTypeId: z.string().uuid(),

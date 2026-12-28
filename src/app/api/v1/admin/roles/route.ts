@@ -1,28 +1,21 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { requireAuth } from "@/lib/api";
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) {
-    return NextResponse.json(
-      { error: { code: "UNAUTHORIZED", message: "Sign in required." } },
-      { status: 401 },
-    );
-  }
-
-  if (!hasPermission(ctx, "users.view", { companyId: ctx.companyId })) {
-    return NextResponse.json(
-      { error: { code: "FORBIDDEN", message: "You do not have permission to view roles." } },
-      { status: 403 },
-    );
-  }
+  const { ctx, error } = await requireAuth("users.view", "You do not have permission to view roles.");
+  if (error) return error;
 
   const roles = await prisma.role.findMany({
     where: { companyId: ctx.companyId },
-    include: {
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      description: true,
+      isSystem: true,
       rolePermissions: {
-        include: { permission: true },
+        select: { permission: { select: { code: true } } },
       },
     },
     orderBy: { name: "asc" },

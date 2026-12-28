@@ -61,9 +61,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <Info className="h-4 w-4 text-ds-icon-information" />
               )}
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 flex flex-col gap-1">
               <p className="text-[14px] font-semibold text-ds-text">{t.title}</p>
-              {t.description && <p className="mt-0.5 text-[13px] text-ds-text-subtle">{t.description}</p>}
+              {t.description && <p className="text-[13px] text-ds-text-subtle">{t.description}</p>}
             </div>
             <button
               type="button"

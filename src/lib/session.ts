@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-export const SESSION_COOKIE_NAME = "oclp_session";
+export const SESSION_COOKIE_NAME = "amc_session";
 
 const sessionPayloadSchema = z.object({
   userId: z.string().uuid(),
@@ -12,7 +12,7 @@ const sessionPayloadSchema = z.object({
 
 export type SessionPayload = z.infer<typeof sessionPayloadSchema>;
 
-function getSessionSecret(): string {
+export function getSessionSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV === "production") {

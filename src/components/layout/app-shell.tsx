@@ -5,8 +5,11 @@ import {
   Activity,
   BarChart3,
   Boxes,
+  Building2,
   CalendarClock,
+  Check,
   CheckSquare,
+  ChevronsUpDown,
   ClipboardCheck,
   DatabaseBackup,
   FileSpreadsheet,
@@ -34,18 +37,28 @@ import { cn } from "@/lib/cn";
 import { APP_NAV_SECTIONS, type NavItemConfig } from "./nav-config";
 import { useUiPreferences } from "./providers";
 
+export interface ShellWorkspace {
+  id: string;
+  code: string;
+  name: string;
+  isDemo?: boolean;
+}
+
 export interface ShellUser {
   id: string;
   email: string;
   fullName: string;
   roleLabels: string[];
   permissions: string[];
+  isSuperAdmin?: boolean;
 }
 
 function renderIcon(key: NavItemConfig["iconKey"], className = "h-4 w-4 shrink-0") {
   switch (key) {
     case "dashboard":
       return <LayoutDashboard className={className} />;
+    case "workspaces":
+      return <Building2 className={className} />;
     case "warehouses":
       return <Warehouse className={className} />;
     case "catalog":
@@ -88,11 +101,13 @@ function renderIcon(key: NavItemConfig["iconKey"], className = "h-4 w-4 shrink-0
  */
 export function AppShell({
   user,
-  siteName = "Orange City Logistic Park, Nagpur",
+  activeWorkspace,
+  workspaces = [],
   children,
 }: {
   user: ShellUser;
-  siteName?: string;
+  activeWorkspace?: ShellWorkspace | null;
+  workspaces?: ShellWorkspace[];
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -105,11 +120,28 @@ export function AppShell({
   const isExpanded = !isCollapsed || hovered;
 
   const permissionSet = new Set(user.permissions);
+  const canSwitchWorkspace = Boolean(user.isSuperAdmin || workspaces.length > 1);
 
   const visibleSections = APP_NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) => !item.permission || permissionSet.has(item.permission)),
+    items: section.items.filter((item) => {
+      if (item.superAdminOnly) return Boolean(user.isSuperAdmin);
+      return !item.permission || permissionSet.has(item.permission);
+    }),
   })).filter((section) => section.items.length > 0);
+
+  async function handleSwitchWorkspace(workspaceId: string) {
+    if (workspaceId === activeWorkspace?.id) return;
+    const res = await fetch("/api/v1/workspaces/switch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workspaceId }),
+    });
+    if (res.ok) {
+      router.push("/");
+      router.refresh();
+    }
+  }
 
   async function handleLogout() {
     await fetch("/api/v1/auth/logout", { method: "POST" });
@@ -127,7 +159,7 @@ export function AppShell({
       )}
     >
       {/* 48px Sticky Top Header (mirrors Vesta AdminHeader / WorkspaceHeader) */}
-      <header className="row-start-1 col-span-full sticky top-0 z-[200] h-[48px] flex items-center justify-between gap-ds-space-100 px-ds-space-150 bg-ds-surface border-b border-ds-border">
+      <header className="row-start-1 col-span-full sticky top-0 z-[200] h-12 flex items-center justify-between gap-ds-space-100 px-ds-space-150 bg-ds-surface border-b border-ds-border">
         {/* TopNavStart */}
         <div className="flex items-center gap-ds-space-100 min-w-0">
           <div className="hidden sm:flex">
@@ -149,10 +181,77 @@ export function AppShell({
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-ds-border-radius-100 bg-ds-background-danger-bold text-ds-text-inverse shrink-0">
               <Flame className="h-3.5 w-3.5" />
             </span>
-            <span className="text-[14px] font-semibold text-ds-text truncate">OCLP AMC Tracker</span>
+            <span className="text-[14px] font-semibold text-ds-text truncate">AMC Tracker</span>
           </Link>
-          <span className="hidden md:inline-block h-4 w-px bg-ds-border mx-ds-space-050" />
-          <span className="hidden md:inline-block text-[12px] text-ds-text-subtle truncate">{siteName}</span>
+          <span className="hidden sm:inline-block h-4 w-px bg-ds-border mx-ds-space-050" />
+          {canSwitchWorkspace ? (
+            <Menu as="div" className="relative min-w-0">
+              <MenuButton
+                data-testid="workspace-switcher"
+                className="flex items-center gap-1.5 rounded-ds-border-radius-100 px-2 py-1 text-[12px] font-medium text-ds-text hover:bg-ds-background-neutral-subtle-hovered max-w-[240px]"
+              >
+                <Building2 className="h-3.5 w-3.5 text-ds-icon-subtle shrink-0" />
+                <span className="truncate">{activeWorkspace?.name ?? "Select workspace"}</span>
+                <ChevronsUpDown className="h-3 w-3 text-ds-icon-subtlest shrink-0" />
+              </MenuButton>
+              <MenuItems className="absolute left-0 mt-1 w-64 rounded-ds-border-radius-200 bg-ds-surface-overlay border border-ds-border shadow-[var(--token--ds-shadow-overlay)] p-ds-space-075 focus:outline-none z-[300]">
+                <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-ds-text-subtlest">
+                  Workspaces
+                </p>
+                <div className="max-h-60 overflow-y-auto space-y-[2px]">
+                  {workspaces.map((ws) => {
+                    const isActive = ws.id === activeWorkspace?.id;
+                    return (
+                      <MenuItem key={ws.id}>
+                        {({ focus }) => (
+                          <button
+                            type="button"
+                            onClick={() => void handleSwitchWorkspace(ws.id)}
+                            className={cn(
+                              "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-ds-border-radius-100 text-left text-[13px]",
+                              focus && "bg-ds-background-neutral-subtle-hovered",
+                              isActive ? "font-semibold text-ds-text-selected bg-ds-background-selected" : "text-ds-text",
+                            )}
+                          >
+                            <span className="min-w-0 truncate">
+                              <span className="block truncate">{ws.name}</span>
+                              <span className="block text-[11px] font-mono text-ds-text-subtlest">
+                                {ws.code}
+                                {ws.isDemo ? " · DEMO" : ""}
+                              </span>
+                            </span>
+                            {isActive && <Check className="h-3.5 w-3.5 shrink-0 text-ds-icon-brand" />}
+                          </button>
+                        )}
+                      </MenuItem>
+                    );
+                  })}
+                </div>
+                {user.isSuperAdmin && (
+                  <div className="mt-1 pt-1 border-t border-ds-border">
+                    <MenuItem>
+                      {({ focus }) => (
+                        <Link
+                          href="/admin/workspaces"
+                          className={cn(
+                            "w-full flex items-center gap-2 px-2 py-1.5 rounded-ds-border-radius-100 text-[12px] font-medium text-ds-text-brand",
+                            focus && "bg-ds-background-neutral-subtle-hovered",
+                          )}
+                        >
+                          <Building2 className="h-3.5 w-3.5" />
+                          <span>Manage all workspaces</span>
+                        </Link>
+                      )}
+                    </MenuItem>
+                  </div>
+                )}
+              </MenuItems>
+            </Menu>
+          ) : (
+            <span className="hidden md:inline-block text-[12px] text-ds-text-subtle truncate max-w-[240px]">
+              {activeWorkspace?.name ?? "Default Workspace"}
+            </span>
+          )}
         </div>
 
         {/* TopNavEnd */}
@@ -171,12 +270,12 @@ export function AppShell({
                 {user.fullName}
               </span>
             </MenuButton>
-            <MenuItems className="absolute right-0 mt-1 w-60 rounded-ds-border-radius-200 bg-ds-surface-overlay border border-ds-border shadow-[var(--token--ds-shadow-overlay)] p-ds-space-075 focus:outline-none z-[300]">
-              <div className="px-ds-space-100 py-ds-space-100 border-b border-ds-border mb-ds-space-050">
+            <MenuItems className="absolute right-0 mt-1 w-60 rounded-ds-border-radius-200 bg-ds-surface-overlay border border-ds-border shadow-[var(--token--ds-shadow-overlay)] p-ds-space-100 focus:outline-none z-[300]">
+              <div className="px-ds-space-100 py-ds-space-100 border-b border-ds-border mb-ds-space-050 flex flex-col gap-1">
                 <p className="text-[13px] font-semibold text-ds-text truncate">{user.fullName}</p>
                 <p className="text-[12px] text-ds-text-subtle truncate">{user.email}</p>
                 {user.roleLabels.length > 0 && (
-                  <p className="mt-1 text-[11px] font-medium text-ds-text-brand truncate">
+                  <p className="text-[11px] font-medium text-ds-text-brand truncate">
                     {user.roleLabels.join(", ")}
                   </p>
                 )}
@@ -208,7 +307,7 @@ export function AppShell({
         className={cn(
           "hidden sm:flex row-start-2 col-start-1 sticky top-[48px] left-0 h-[calc(100svh-48px)] z-[150]",
           "transition-width duration-300 ease-in-out",
-          isExpanded ? "w-[240px]" : "w-[54px]",
+          isExpanded ? "w-60" : "w-14",
         )}
       >
         <nav
@@ -247,7 +346,7 @@ export function AppShell({
                           <>
                             <span className="truncate flex-1">{item.label}</span>
                             {item.phaseBadge && (
-                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
                                 {item.phaseBadge}
                               </span>
                             )}
@@ -279,7 +378,7 @@ export function AppShell({
                     {section.title}
                   </p>
                 )}
-                <ul className="space-y-0.5">
+                <ul className="flex flex-col gap-1">
                   {section.items.map((item) => {
                     const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                     return (
@@ -297,7 +396,7 @@ export function AppShell({
                           {renderIcon(item.iconKey)}
                           <span className="flex-1 truncate">{item.label}</span>
                           {item.phaseBadge && (
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-ds-background-neutral text-ds-text-subtlest">
                               {item.phaseBadge}
                             </span>
                           )}

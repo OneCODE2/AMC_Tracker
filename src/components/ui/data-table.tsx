@@ -12,6 +12,7 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Skeleton } from "./skeleton";
 import { ZeroState } from "./zero-state";
 
 /**
@@ -21,6 +22,8 @@ import { ZeroState } from "./zero-state";
 export function DataTable<TData>({
   columns,
   data,
+  isLoading = false,
+  skeletonRows = 6,
   emptyTitle = "No records found",
   emptyDescription,
   toolbar,
@@ -29,6 +32,8 @@ export function DataTable<TData>({
 }: {
   columns: ColumnDef<TData, unknown>[];
   data: TData[];
+  isLoading?: boolean;
+  skeletonRows?: number;
   emptyTitle?: string;
   emptyDescription?: string;
   toolbar?: ReactNode;
@@ -105,7 +110,17 @@ export function DataTable<TData>({
             ))}
           </thead>
           <tbody className="divide-y divide-ds-border">
-            {rows.length === 0 ? (
+            {isLoading ? (
+              Array.from({ length: skeletonRows }).map((_, rIdx) => (
+                <tr key={`skeleton-${rIdx}`}>
+                  {columns.map((__, cIdx) => (
+                    <td key={`skeleton-${rIdx}-${cIdx}`} className="px-ds-space-200 py-ds-space-150">
+                      <Skeleton className="h-4 w-full max-w-[180px]" />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length}>
                   <ZeroState title={emptyTitle} description={emptyDescription} size="small" />

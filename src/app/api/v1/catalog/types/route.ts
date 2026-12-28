@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
 import { normalizeCatalogName, slugifyCode } from "@/lib/excel/sanitize";
 
 const createTypeSchema = z.object({
@@ -14,11 +14,8 @@ const createTypeSchema = z.object({
 });
 
 export async function GET(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "catalog.view", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Forbidden." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("catalog.view", "Forbidden.");
+  if (error) return error;
 
   const url = new URL(req.url);
   const warehouseId = url.searchParams.get("warehouseId");
@@ -44,26 +41,18 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "catalog.manage", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission catalog.manage required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("catalog.manage");
+  if (error) return error;
 
   const parsed = createTypeSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 400 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 400);
 
   const normName = normalizeCatalogName(parsed.data.name);
   const dup = await prisma.equipmentType.findFirst({
     where: { categoryId: parsed.data.categoryId, normalisedName: normName, deletedAt: null },
   });
   if (dup) {
-    return NextResponse.json(
-      { error: { code: "DUPLICATE_TYPE", message: `Equipment type "${parsed.data.name}" already exists in this category.` } },
-      { status: 409 },
-    );
+    return apiError("DUPLICATE_TYPE", `Equipment type "${parsed.data.name}" already exists in this category.`, 409);
   }
 
   const created = await prisma.equipmentType.create({

@@ -7,9 +7,16 @@ import { useEffect, useState } from "react";
 import { Lozenge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import { formatVersionStatus } from "@/lib/display-labels";
 import { SectionMessage } from "@/components/ui/section-message";
+import {
+  ServiceStatusBadge,
+  serviceStatusSelectClass,
+  serviceStatusSurfaceClass,
+} from "@/components/ui/service-status-badge";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+import type { ServiceStatus } from "@/modules/equipment-lists/service";
 
 type Presence = "PRESENT" | "NONE" | "EXCLUDED_PRIVATE" | "NOT_SURVEYED";
 
@@ -25,10 +32,18 @@ interface RegisterLine {
   quantity: number | null;
   notes: string | null;
   rawSourceValue: string | null;
+  intervalDays: number | null;
+  frequencyLabel: string | null;
+  serviceStatus: ServiceStatus;
+  nextDueDate: string | null;
+  dueBasis: "LAST_SERVICE" | "CONFIGURED_AT" | null;
+  lastServicedOn: string | null;
 }
 
 interface EquipmentListPayload {
   warehouse: { id: string; code: string; displayName: string };
+  frequencies: Array<{ code: string; label: string; days: number }>;
+  canEditFrequency: boolean;
   versions: Array<{ id: string; versionNo: number; status: string; effectiveFrom: string; changeReason: string | null }>;
   activeVersion: {
     id: string;
@@ -118,6 +133,26 @@ export default function WarehouseDetailPage() {
     onError: (err) => setSaveError(err instanceof Error ? err.message : "Publish failed."),
   });
 
+  const updateFrequency = useMutation({
+    mutationFn: async (params: { equipmentTypeId: string; intervalDays: number | null }) => {
+      const res = await fetch(`/api/v1/warehouses/${id}/equipment-frequency`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+      const json = (await res.json()) as { error?: { message?: string } };
+      if (!res.ok) throw new Error(json.error?.message ?? "Failed to update frequency.");
+      return json;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["warehouse-list", id] });
+      void qc.invalidateQueries({ queryKey: ["compare-matrix"] });
+      void qc.invalidateQueries({ queryKey: ["warehouses"] });
+      showToast({ kind: "success", title: "Service frequency updated" });
+    },
+    onError: (err) => setSaveError(err instanceof Error ? err.message : "Failed to update frequency."),
+  });
+
   function updateLine(idx: number, patch: Partial<RegisterLine>) {
     setDraftLines((prev) =>
       prev.map((row, i) => {
@@ -200,7 +235,7 @@ export default function WarehouseDetailPage() {
             <div className="flex items-center gap-ds-space-100">
               {active && (
                 <Lozenge appearance={active.status === "PUBLISHED" ? "success" : active.status === "DRAFT" ? "moved" : "default"}>
-                  {`v${active.versionNo} · ${active.status}`}
+                  {`v${active.versionNo} · ${formatVersionStatus(active.status)}`}
                 </Lozenge>
               )}
               <select
@@ -211,7 +246,7 @@ export default function WarehouseDetailPage() {
                 <option value="">Latest version</option>
                 {data.versions.map((v) => (
                   <option key={v.id} value={String(v.versionNo)}>
-                    v{v.versionNo} ({v.status})
+                    v{v.versionNo} ({formatVersionStatus(v.status)})
                   </option>
                 ))}
               </select>
@@ -236,16 +271,22 @@ export default function WarehouseDetailPage() {
                       <th className="px-ds-space-200 py-ds-space-100">Equipment Type</th>
                       <th className="px-ds-space-200 py-ds-space-100">Presence Status</th>
                       <th className="px-ds-space-200 py-ds-space-100 w-32">Quantity</th>
+                      <th className="px-ds-space-200 py-ds-space-100">Service Frequency</th>
                       <th className="px-ds-space-200 py-ds-space-100">Notes</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ds-border">
                     {draftLines.map((line, idx) => (
-                      <tr key={`${line.equipmentTypeId}-${line.variant}`} className="hover:bg-ds-surface-hovered">
+                      <tr
+                        key={`${line.equipmentTypeId}-${line.variant}`}
+                        className={cn(
+                          line.presence === "PRESENT" ? serviceStatusSurfaceClass(line.serviceStatus) : "",
+                        )}
+                      >
                         <td className="px-ds-space-200 py-ds-space-100">
                           <div className="flex items-center gap-ds-space-075">
                             <span className="font-medium text-ds-text">{line.typeName}</span>
-                            {line.isLocal && <Lozenge appearance="moved">LOCAL</Lozenge>}
+                            {line.isLocal && <Lozenge appearance="moved">Local</Lozenge>}
                           </div>
                           <span className="text-[11px] text-ds-text-subtlest">{line.categoryName}</span>
                         </td>
@@ -255,10 +296,10 @@ export default function WarehouseDetailPage() {
                             onChange={(e) => updateLine(idx, { presence: e.target.value as Presence })}
                             className="h-8 rounded-ds-border-radius-100 border border-ds-border-input bg-ds-background-input px-ds-space-075 text-[12px] text-ds-text"
                           >
-                            <option value="PRESENT">PRESENT (qty &gt; 0)</option>
-                            <option value="NONE">NONE (qty = 0)</option>
-                            <option value="EXCLUDED_PRIVATE">EXCLUDED_PRIVATE (Private Individual)</option>
-                            <option value="NOT_SURVEYED">NOT_SURVEYED (blank)</option>
+                            <option value="PRESENT">Present (qty &gt; 0)</option>
+                            <option value="NONE">None (qty = 0)</option>
+                            <option value="EXCLUDED_PRIVATE">Excluded (Private Individual)</option>
+                            <option value="NOT_SURVEYED">Not Surveyed (blank)</option>
                           </select>
                         </td>
                         <td className="px-ds-space-200 py-ds-space-100">
@@ -271,6 +312,56 @@ export default function WarehouseDetailPage() {
                             onChange={(e) => updateLine(idx, { quantity: e.target.value === "" ? null : Number(e.target.value) })}
                             className="w-24 h-8 rounded-ds-border-radius-100 border border-ds-border-input bg-ds-background-input px-ds-space-100 text-[13px] tabular-nums disabled:opacity-50"
                           />
+                        </td>
+                        <td className="px-ds-space-200 py-ds-space-100">
+                          {line.presence === "PRESENT" ? (
+                            <div className="flex flex-col gap-1 min-w-[140px]">
+                              <div className="flex items-center gap-2">
+                                {data.canEditFrequency ? (
+                                  <select
+                                    aria-label={`Service frequency for ${line.typeName}`}
+                                    value={line.intervalDays === null ? "" : String(line.intervalDays)}
+                                    disabled={updateFrequency.isPending}
+                                    onChange={(e) =>
+                                      updateFrequency.mutate({
+                                        equipmentTypeId: line.equipmentTypeId,
+                                        intervalDays: e.target.value === "" ? null : Number(e.target.value),
+                                      })
+                                    }
+                                    className={cn(
+                                      "h-7 rounded-ds-border-radius-100 border bg-ds-surface px-1.5 text-[11px] font-medium",
+                                      serviceStatusSelectClass(line.serviceStatus),
+                                    )}
+                                  >
+                                    <option value="">Not set</option>
+                                    {data.frequencies.map((f) => (
+                                      <option key={f.code} value={String(f.days)}>
+                                        {f.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <span className="text-[12px] text-ds-text-subtle">
+                                    {line.frequencyLabel ?? "Not set"}
+                                  </span>
+                                )}
+                                {line.serviceStatus !== "NOT_SET" && <ServiceStatusBadge status={line.serviceStatus} />}
+                              </div>
+                              {line.nextDueDate && (
+                                <span
+                                  className={cn(
+                                    "text-[10px] tabular-nums",
+                                    line.serviceStatus === "DUE" ? "text-ds-text-danger font-semibold" : "text-ds-text-subtlest",
+                                  )}
+                                >
+                                  Due {line.nextDueDate}
+                                  {line.dueBasis === "CONFIGURED_AT" ? " (from set date)" : ""}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-ds-text-subtlest text-[12px]">—</span>
+                          )}
                         </td>
                         <td className="px-ds-space-200 py-ds-space-100">
                           <input
@@ -296,12 +387,27 @@ export default function WarehouseDetailPage() {
               </SectionMessage>
               <ul className="divide-y divide-ds-border">
                 {(active?.checklistPreview ?? []).map((item) => (
-                  <li key={item.id} className="py-ds-space-100 flex items-center justify-between text-[13px]">
+                  <li
+                    key={item.id}
+                    className={cn(
+                      "py-ds-space-100 px-ds-space-100 flex items-center justify-between gap-2 text-[13px] rounded",
+                      serviceStatusSurfaceClass(item.serviceStatus),
+                    )}
+                  >
                     <span className="flex items-center gap-ds-space-100 text-ds-text font-medium">
                       <ClipboardList className="h-4 w-4 text-ds-icon-brand" />
                       {item.typeName}
+                      {item.frequencyLabel && (
+                        <span className="text-[11px] text-ds-text-subtle font-normal">
+                          · {item.frequencyLabel}
+                          {item.nextDueDate ? ` (Due ${item.nextDueDate})` : ""}
+                        </span>
+                      )}
                     </span>
-                    <Lozenge appearance="success">{`QTY: ${item.quantity}`}</Lozenge>
+                    <div className="flex items-center gap-2">
+                      {item.serviceStatus !== "NOT_SET" && <ServiceStatusBadge status={item.serviceStatus} />}
+                      <Lozenge appearance="success">{`Qty: ${item.quantity}`}</Lozenge>
+                    </div>
                   </li>
                 ))}
               </ul>

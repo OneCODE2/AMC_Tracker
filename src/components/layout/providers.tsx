@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/ui/toast";
+import { GlobalFetchProgressBar } from "@/components/ui/navigation-progress";
 import {
   DEFAULT_UI_PREFERENCES,
   UI_PREFERENCES_STORAGE_KEY,
@@ -32,7 +33,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 30_000,
+            staleTime: 60_000,
+            gcTime: 5 * 60_000,
+            refetchOnWindowFocus: false,
             retry: 1,
           },
         },
@@ -90,7 +93,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <PreferencesContext.Provider
         value={{ preferences, setTheme, toggleTheme, setSidebarCollapsed, toggleSidebar }}
       >
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <GlobalFetchProgressBar />
+          {children}
+        </ToastProvider>
       </PreferencesContext.Provider>
     </QueryClientProvider>
   );

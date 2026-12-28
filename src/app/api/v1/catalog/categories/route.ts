@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getAuthContextFromCookie, hasPermission } from "@/lib/authz";
+import { apiError, requireAuth } from "@/lib/api";
 import { normalizeCatalogName, slugifyCode } from "@/lib/excel/sanitize";
 
 const createCategorySchema = z.object({
@@ -11,11 +11,8 @@ const createCategorySchema = z.object({
 });
 
 export async function GET() {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "catalog.view", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Forbidden." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("catalog.view", "Forbidden.");
+  if (error) return error;
 
   const categories = await prisma.equipmentCategory.findMany({
     where: { companyId: ctx.companyId, deletedAt: null },
@@ -26,28 +23,21 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const ctx = await getAuthContextFromCookie();
-  if (!ctx) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }, { status: 401 });
-  if (!hasPermission(ctx, "catalog.manage", { companyId: ctx.companyId })) {
-    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Permission catalog.manage required." } }, { status: 403 });
-  }
+  const { ctx, error } = await requireAuth("catalog.manage");
+  if (error) return error;
 
   const parsed = createCategorySchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: parsed.error.message } }, { status: 400 });
-  }
+  if (!parsed.success) return apiError("VALIDATION_ERROR", parsed.error.message, 400);
 
   const code = parsed.data.code ? slugifyCode(parsed.data.code) : slugifyCode(parsed.data.name);
   const norm = normalizeCatalogName(parsed.data.name);
 
   const existing = await prisma.equipmentCategory.findMany({
     where: { companyId: ctx.companyId, deletedAt: null },
+    select: { name: true, code: true },
   });
   if (existing.some((c) => normalizeCatalogName(c.name) === norm || c.code === code)) {
-    return NextResponse.json(
-      { error: { code: "DUPLICATE_CATEGORY", message: `Category "${parsed.data.name}" already exists.` } },
-      { status: 409 },
-    );
+    return apiError("DUPLICATE_CATEGORY", `Category "${parsed.data.name}" already exists.`, 409);
   }
 
   const created = await prisma.equipmentCategory.create({
